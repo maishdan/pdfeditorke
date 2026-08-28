@@ -36,7 +36,42 @@ export async function renderPageToCanvas(
   if (!ctx) return;
   canvas.width = Math.floor(viewport.width);
   canvas.height = Math.floor(viewport.height);
-  await page.render({ canvas, canvasContext: ctx, viewport }).promise;
+
+  // Cancel any existing render tasks on this canvas if we were tracking them
+  // For now, we just ensure we await the current one.
+  return page.render({ canvas, canvasContext: ctx, viewport }).promise;
+}
+
+export async function renderTextLayer(
+  doc: import("pdfjs-dist").PDFDocumentProxy,
+  pageNumber: number,
+  container: HTMLElement,
+  scale: number,
+  rotationDelta = 0,
+) {
+  const lib = await getLib();
+  const page = await doc.getPage(pageNumber);
+  const viewport = page.getViewport({
+    scale,
+    rotation: (page.rotate + rotationDelta) % 360,
+  });
+
+  container.innerHTML = "";
+  const content = await page.getTextContent();
+
+  // Use the modern API or fallback
+  try {
+    if (typeof (lib as any).renderTextLayer === 'function') {
+      return (lib as any).renderTextLayer({
+        textContentSource: content,
+        container,
+        viewport,
+      }).promise;
+    }
+  } catch (e) {
+    console.warn("Standard renderTextLayer failed", e);
+  }
+  return null;
 }
 
 export async function getPageSizes(doc: PDFDocumentProxy) {

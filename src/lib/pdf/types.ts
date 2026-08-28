@@ -8,8 +8,18 @@ export type ToolId =
   | "ellipse"
   | "line"
   | "arrow"
+  | "triangle"
   | "signature"
-  | "stamp";
+  | "stamp"
+  | "watermark"
+  | "redact"
+  | "whiteout"
+  | "eraser"
+  | "comment"
+  | "fontPicker"
+  | "brushEraser"
+  | "qrCode"
+  | "askAi";
 
 export type Rotation = 0 | 90 | 180 | 270;
 
@@ -35,6 +45,8 @@ interface BaseObj {
   h: number;
   rotation: number;
   opacity: number;
+  locked?: boolean;
+  isOriginal?: boolean;
 }
 
 export interface TextObj extends BaseObj {
@@ -69,7 +81,7 @@ export interface DrawObj extends BaseObj {
 }
 
 export interface ShapeObj extends BaseObj {
-  type: "rect" | "ellipse" | "line" | "arrow" | "highlight";
+  type: "rect" | "ellipse" | "line" | "arrow" | "highlight" | "triangle";
   fill: string | null;
   stroke: string;
   strokeWidth: number;
@@ -81,7 +93,12 @@ export interface StampObj extends BaseObj {
   color: string;
 }
 
-export type EditorObj = TextObj | ImageObj | DrawObj | ShapeObj | StampObj;
+export interface RedactObj extends BaseObj {
+  type: "redact";
+  fill: string;
+}
+
+export type EditorObj = TextObj | ImageObj | DrawObj | ShapeObj | StampObj | RedactObj;
 
 export interface DocState {
   id: string;
@@ -93,6 +110,18 @@ export interface DocState {
     author: string;
     subject: string;
     keywords: string;
+  };
+  header?: {
+    text: string;
+    show: boolean;
+    fontSize: number;
+    color: string;
+  };
+  footer?: {
+    text: string;
+    show: boolean;
+    fontSize: number;
+    color: string;
   };
 }
 

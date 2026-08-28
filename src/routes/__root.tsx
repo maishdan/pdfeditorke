@@ -10,8 +10,6 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
-
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -34,12 +32,10 @@ function NotFoundComponent() {
   );
 }
 
+// Removed Lovable error reporting
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -77,21 +73,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "PDF Editor Kenya" },
+      { name: "description", content: "Professional PDF editor by Online World Kenya. Edit, sign, and organize your documents." },
+      { name: "author", content: "Online World Kenya" },
+      { property: "og:title", content: "PDF Editor Kenya" },
+      { property: "og:description", content: "Professional PDF editor for editing, signing, and organizing documents." },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "/favicon-192x192.png" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:image", content: "/favicon-192x192.png" },
+      { name: "twitter:site", content: "@OnlineWorldKenya" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon-192x192.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/favicon-192x192.png" },
     ],
   }),
   shellComponent: RootShell,

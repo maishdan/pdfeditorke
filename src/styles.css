@@ -78,19 +78,19 @@
   --card-foreground: oklch(0.21 0.03 258);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.21 0.03 258);
-  --primary: oklch(0.55 0.17 250);
+  --primary: oklch(0.55 0.22 25); /* Professional PDF Red */
   --primary-foreground: oklch(0.99 0.005 250);
   --secondary: oklch(0.955 0.008 250);
   --secondary-foreground: oklch(0.29 0.03 258);
   --muted: oklch(0.955 0.008 250);
   --muted-foreground: oklch(0.53 0.02 256);
-  --accent: oklch(0.93 0.03 235);
-  --accent-foreground: oklch(0.3 0.06 250);
+  --accent: oklch(0.93 0.03 25);
+  --accent-foreground: oklch(0.3 0.06 25);
   --destructive: oklch(0.58 0.21 25);
   --destructive-foreground: oklch(0.99 0.005 250);
   --border: oklch(0.9 0.01 253);
   --input: oklch(0.9 0.01 253);
-  --ring: oklch(0.55 0.17 250);
+  --ring: oklch(0.55 0.22 25);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -105,18 +105,79 @@
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
 
-  /* Daniwest PDF Studio chrome */
-  --chrome: oklch(0.24 0.025 260);
+  /* PDF Studio chrome */
+  --chrome: oklch(0.24 0.01 20); /* Darker grey */
   --chrome-foreground: oklch(0.96 0.006 250);
   --chrome-muted: oklch(0.68 0.02 258);
-  --chrome-border: oklch(0.33 0.025 260);
-  --chrome-hover: oklch(0.31 0.03 260);
-  --canvas: oklch(0.885 0.008 254);
-  --brand: oklch(0.62 0.17 245);
-  --brand-glow: oklch(0.72 0.15 210);
+  --chrome-border: oklch(0.33 0.02 20);
+  --chrome-hover: oklch(0.31 0.02 20);
+  --canvas: oklch(0.92 0.005 20); /* Light grey canvas background */
+  --brand: oklch(0.55 0.22 25); /* Professional PDF Red */
+  --brand-glow: oklch(0.65 0.2 25);
   --gradient-brand: linear-gradient(135deg, var(--brand), var(--brand-glow));
   --shadow-panel: 0 1px 2px oklch(0.2 0.03 260 / 0.06), 0 8px 24px oklch(0.2 0.03 260 / 0.08);
   --shadow-page: 0 2px 4px oklch(0.2 0.03 260 / 0.1), 0 12px 32px oklch(0.2 0.03 260 / 0.14);
+}
+
+/* PDF.js Text Layer */
+.textLayer {
+  position: absolute;
+  text-align: initial;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0.2;
+  line-height: 1;
+  -webkit-text-size-adjust: none;
+  -moz-text-size-adjust: none;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  z-index: 2;
+}
+
+.textLayer > span {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+
+.textLayer .highlight {
+  margin: -1px;
+  padding: 1px;
+  background-color: rgba(180, 0, 170, 0.2);
+  border-radius: 4px;
+}
+
+.textLayer .highlight.appended {
+  position: absolute;
+}
+
+.textLayer .highlight.selected {
+  background-color: rgba(0, 100, 0, 0.2);
+}
+
+.textLayer ::selection {
+  background: rgba(0, 0, 255, 0.2);
+}
+
+.textLayer .endOfContent {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 100%;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  cursor: default;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+
+.textLayer .endOfContent.active {
+  top: 0;
 }
 
 .dark {

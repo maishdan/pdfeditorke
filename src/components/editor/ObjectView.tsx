@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { Lock, Unlock } from "lucide-react";
 import type { EditorObj } from "@/lib/pdf/types";
 
 interface Props {
   obj: EditorObj;
   zoom: number;
   selected: boolean;
+  tool: string;
   onSelect: () => void;
   onChange: (patch: Partial<EditorObj>, record?: boolean) => void;
   onDelete: () => void;
   onDuplicate: () => void;
   onLayer: (dir: "front" | "back") => void;
+  onLock: (locked: boolean) => void;
 }
 
 const HANDLES = [
@@ -24,11 +27,13 @@ export function ObjectView({
   obj,
   zoom,
   selected,
+  tool,
   onSelect,
   onChange,
   onDelete,
   onDuplicate,
   onLayer,
+  onLock,
 }: Props) {
   const [editing, setEditing] = useState(false);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
@@ -46,8 +51,14 @@ export function ObjectView({
   }, [menu]);
 
   const startDrag = (e: React.PointerEvent) => {
-    if (editing) return;
+    if (editing || obj.locked) return;
     e.stopPropagation();
+
+    if (tool === "eraser") {
+      onDelete();
+      return;
+    }
+
     onSelect();
     if (e.button !== 0) return;
     const sx = e.clientX;
@@ -72,6 +83,7 @@ export function ObjectView({
   };
 
   const startResize = (e: React.PointerEvent, corner: string) => {
+    if (obj.locked) return;
     e.stopPropagation();
     const sx = e.clientX;
     const sy = e.clientY;
@@ -194,13 +206,13 @@ export function ObjectView({
     const sw = obj.strokeWidth;
     content = (
       <svg viewBox={`0 0 ${obj.w} ${obj.h}`} preserveAspectRatio="none" className="h-full w-full">
-        {(obj.type === "rect" || obj.type === "highlight") && (
+        {(obj.type === "rect" || obj.type === "highlight" || obj.type === "redact") && (
           <rect
             x={sw / 2}
             y={sw / 2}
             width={Math.max(0, obj.w - sw)}
             height={Math.max(0, obj.h - sw)}
-            fill={obj.fill ?? "none"}
+            fill={obj.type === "redact" ? "#000000" : (obj.fill ?? "none")}
             stroke={sw > 0 ? obj.stroke : "none"}
             strokeWidth={sw}
           />
@@ -214,6 +226,15 @@ export function ObjectView({
             fill={obj.fill ?? "none"}
             stroke={sw > 0 ? obj.stroke : "none"}
             strokeWidth={sw}
+          />
+        )}
+        {obj.type === "triangle" && (
+          <polygon
+            points={`${obj.w / 2},${sw / 2} ${sw / 2},${obj.h - sw / 2} ${obj.w - sw / 2},${obj.h - sw / 2}`}
+            fill={obj.fill ?? "none"}
+            stroke={sw > 0 ? obj.stroke : "none"}
+            strokeWidth={sw}
+            strokeLinejoin="round"
           />
         )}
         {(obj.type === "line" || obj.type === "arrow") && (
@@ -259,7 +280,11 @@ export function ObjectView({
         if (e.key === "Enter" && obj.type === "text") setEditing(true);
       }}
       onPointerDown={startDrag}
-      onDoubleClick={() => obj.type === "text" && setEditing(true)}
+      onDoubleClick={() => {
+        if (obj.type === "text" && !obj.locked) {
+          setEditing(true);
+        }
+      }}
       onContextMenu={(e) => {
         e.preventDefault();
         onSelect();
@@ -274,7 +299,12 @@ export function ObjectView({
       style={style}
     >
       {content}
-      {selected &&
+      {obj.locked && (
+        <div className="absolute right-1 top-1 p-0.5 rounded-full bg-brand text-white shadow-sm pointer-events-none">
+          <Lock className="h-2 w-2" />
+        </div>
+      )}
+      {selected && !obj.locked &&
         HANDLES.map(([corner, cls]) => (
           <span
             key={corner}
@@ -296,6 +326,7 @@ export function ObjectView({
             { label: "Bring forward", fn: () => onLayer("front") },
             { label: "Send backward", fn: () => onLayer("back") },
             { label: "Delete", fn: onDelete, danger: true },
+            { label: obj.locked ? "Unlock" : "Lock", fn: () => onLock(!obj.locked) },
           ].map((item) => (
             <button
               key={item.label}

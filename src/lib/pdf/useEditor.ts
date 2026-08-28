@@ -9,7 +9,8 @@ import {
   saveDocState,
   saveFileBytes,
 } from "./storage";
-import { uid, type DocState, type EditorObj, type PageState, type Rotation } from "./types";
+import { toast } from "sonner";
+import { uid, type DocState, type EditorObj, type PageState, type Rotation, type ToolId } from "./types";
 
 export type SaveStatus = "idle" | "saving" | "saved";
 
@@ -26,8 +27,19 @@ export function useEditor() {
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activePageId, setActivePageId] = useState<string | null>(null);
+  const [selectedTool, setSelectedTool] = useState<ToolId>("select");
+  const [zoom, setZoom] = useState(1);
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [restoring, setRestoring] = useState(true);
+  const [clipboard, setClipboard] = useState<EditorObj | null>(null);
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [currentStyle, setCurrentStyle] = useState({
+    fontFamily: "Helvetica",
+    fontSize: 14,
+    color: "#000000",
+    bold: false,
+    italic: false,
+  });
 
   const past = useRef<Snapshot[]>([]);
   const future = useRef<Snapshot[]>([]);
@@ -148,6 +160,8 @@ export function useEditor() {
         pages: pageStateFromSizes(sizes, uid),
         objects: [],
         meta: { title: file.name.replace(/\.pdf$/i, ""), author: "", subject: "", keywords: "" },
+        header: { text: "PDF Editor Kenya", show: true, fontSize: 10, color: "#94a3b8" },
+        footer: { text: "© 2026 Online World Kenya • 0701460110", show: true, fontSize: 10, color: "#94a3b8" },
       };
       past.current = [];
       future.current = [];
@@ -157,6 +171,7 @@ export function useEditor() {
       setBytes(buf);
       setPdf(proxy);
       setDoc(state);
+      setIsEditMode(false);
       setActivePageId(state.pages[0]?.id ?? null);
       setSelectedId(null);
       setStatus("saved");
@@ -311,9 +326,46 @@ export function useEditor() {
     [commit],
   );
 
+  const cropPage = useCallback(
+    (pageId: string, margins: { top: number; right: number; bottom: number; left: number }) => {
+      commit((d) => ({
+        ...d,
+        pages: d.pages.map((p) =>
+          p.id === pageId
+            ? {
+                ...p,
+                pw: Math.max(10, p.pw - margins.left - margins.right),
+                ph: Math.max(10, p.ph - margins.top - margins.bottom),
+              }
+            : p
+        ),
+        objects: d.objects.map((o) =>
+          o.pageId === pageId
+            ? { ...o, x: o.x - margins.left, y: o.y - margins.top }
+            : o
+        ),
+      }));
+    },
+    [commit],
+  );
+
   const setMeta = useCallback(
     (patch: Partial<DocState["meta"]>) => {
       commit((d) => ({ ...d, meta: { ...d.meta, ...patch } }));
+    },
+    [commit],
+  );
+
+  const setHeader = useCallback(
+    (patch: Partial<NonNullable<DocState["header"]>>) => {
+      commit((d) => ({ ...d, header: { ...(d.header || { text: "", show: false, fontSize: 10, color: "#000000" }), ...patch } }));
+    },
+    [commit],
+  );
+
+  const setFooter = useCallback(
+    (patch: Partial<NonNullable<DocState["footer"]>>) => {
+      commit((d) => ({ ...d, footer: { ...(d.footer || { text: "", show: false, fontSize: 10, color: "#000000" }), ...patch } }));
     },
     [commit],
   );
@@ -325,7 +377,98 @@ export function useEditor() {
     [commit],
   );
 
+  const copy = useCallback(() => {
+    if (!doc || !selectedId) return;
+    const obj = doc.objects.find((o) => o.id === selectedId);
+    if (obj) setClipboard({ ...obj });
+  }, [doc, selectedId]);
+
+  const cut = useCallback(() => {
+    if (!doc || !selectedId) return;
+    const obj = doc.objects.find((o) => o.id === selectedId);
+    if (obj) {
+      setClipboard({ ...obj });
+      deleteObject(selectedId);
+    }
+  }, [doc, selectedId, deleteObject]);
+
+  const paste = useCallback(() => {
+    if (!clipboard || !activePageId) return;
+    const newObj: EditorObj = {
+      ...clipboard,
+      id: uid(),
+      pageId: activePageId,
+      x: clipboard.x + 10,
+      y: clipboard.y + 10,
+    };
+    addObject(newObj);
+  }, [clipboard, activePageId, addObject]);
+
   const selected = doc?.objects.find((o) => o.id === selectedId) ?? null;
+
+  const makeEditable = useCallback(async (pageId: string) => {
+    if (!pdf || !doc) return;
+    const pageState = doc.pages.find(p => p.id === pageId);
+    if (!pageState || pageState.src === null) return;
+
+    setLoading("Analyzing page content...");
+    try {
+      setIsEditMode(true);
+      const page = await pdf.getPage(pageState.src + 1);
+      const content = await page.getTextContent();
+      const viewport = page.getViewport({ scale: 1, rotation: pageState.rotation });
+
+      const newObjects: EditorObj[] = content.items.map((item: any) => {
+        // PDF.js uses points (1/72 inch).
+        // transform: [scaleX, skewX, skewY, scaleY, translateX, translateY]
+        const [a, b, c, d, x, y] = item.transform;
+
+        // Convert bottom-left origin to top-left
+        const top = viewport.height - y - item.height;
+
+        return {
+          id: uid(),
+          pageId,
+          type: "text",
+          text: item.str,
+          x: x,
+          y: top,
+          w: item.width || (item.str.length * item.height * 0.5),
+          h: item.height || 12,
+          rotation: 0,
+          opacity: 1,
+          fontFamily: item.fontName?.toLowerCase().includes("serif") ? "Times New Roman" : "Helvetica",
+          fontSize: item.height || 12,
+          color: "#000000",
+          bold: item.fontName?.toLowerCase().includes("bold") || false,
+          italic: item.fontName?.toLowerCase().includes("italic") || false,
+          underline: false,
+          strike: false,
+          align: "left",
+          lineHeight: 1.1,
+          letterSpacing: 0,
+          background: null,
+          isOriginal: true,
+        } as EditorObj;
+      });
+
+      commit(d => ({
+        ...d,
+        objects: [...d.objects, ...newObjects]
+      }));
+
+      if (newObjects.length === 0) {
+        toast.warning("No editable text found on this page. It might be a scanned image.");
+      } else {
+        toast.success(`Analyzed ${newObjects.length} text elements. Document is now editable.`);
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to analyze PDF content.");
+    } finally {
+      setLoading(null);
+    }
+  }, [pdf, doc, commit]);
 
   return {
     doc,
@@ -341,6 +484,10 @@ export function useEditor() {
     setSelectedId,
     activePageId,
     setActivePageId,
+    selectedTool,
+    setSelectedTool,
+    zoom,
+    setZoom,
     openFile,
     closeDoc,
     addObject,
@@ -353,10 +500,21 @@ export function useEditor() {
     duplicatePage,
     addBlankPage,
     movePage,
+    cropPage,
     setMeta,
+    setHeader,
+    setFooter,
     rename,
     undo,
     redo,
+    copy,
+    cut,
+    paste,
+    makeEditable,
+    isEditMode,
+    setIsEditMode,
+    currentStyle,
+    setCurrentStyle,
     canUndo: past.current.length > 0,
     canRedo: future.current.length > 0,
     histVersion,

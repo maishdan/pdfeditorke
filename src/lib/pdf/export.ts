@@ -81,12 +81,14 @@ function drawObject(page: PDFPage, o: EditorObj, dh: number, fonts: FontSet, ima
   switch (o.type) {
     case "text": {
       const font = fonts[fontKey(o.fontFamily, o.bold, o.italic)] ?? fonts["helv"]!;
-      if (o.background) {
+
+      // If it was an original text element, we whiteout the area underneath
+      if (o.isOriginal || o.background) {
         page.drawRectangle({
           ...pos,
           width: o.w,
           height: o.h,
-          color: hexToRgb(o.background),
+          color: o.background ? hexToRgb(o.background) : rgb(1, 1, 1),
           opacity: o.opacity,
         });
       }
@@ -188,6 +190,30 @@ function drawObject(page: PDFPage, o: EditorObj, dh: number, fonts: FontSet, ima
       });
       break;
     }
+    case "triangle": {
+      const a = (-o.rotation * Math.PI) / 180;
+      const map = (px: number, py: number) => {
+        const lx = px;
+        const ly = o.h - py;
+        return {
+          x: pos.x + lx * Math.cos(a) - ly * Math.sin(a),
+          y: pos.y + lx * Math.sin(a) + ly * Math.cos(a),
+        };
+      };
+      const p1 = map(o.w / 2, 0);
+      const p2 = map(0, o.h);
+      const p3 = map(o.w, o.h);
+
+      const path = `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y} L ${p3.x} ${p3.y} Z`;
+      page.drawSvgPath(path, {
+        color: o.fill ? hexToRgb(o.fill) : undefined,
+        borderColor: o.strokeWidth > 0 ? hexToRgb(o.stroke) : undefined,
+        borderWidth: o.strokeWidth,
+        opacity: o.opacity,
+        borderOpacity: o.opacity,
+      });
+      break;
+    }
     case "line":
     case "arrow": {
       const start = { x: o.x, y: dh - o.y - o.h };
@@ -241,6 +267,16 @@ function drawObject(page: PDFPage, o: EditorObj, dh: number, fonts: FontSet, ima
         color: hexToRgb(o.color),
         opacity: o.opacity,
         rotate: pos.rotate,
+      });
+      break;
+    }
+    case "redact": {
+      page.drawRectangle({
+        ...pos,
+        width: o.w,
+        height: o.h,
+        color: rgb(0, 0, 0),
+        opacity: 1,
       });
       break;
     }
@@ -307,14 +343,40 @@ export async function exportPdf(
     for (const o of state.objects.filter((o) => o.pageId === p.id)) {
       drawObject(page, o, dh, fonts, images);
     }
+
+    // draw header
+    if (state.header?.show && state.header.text) {
+      const font = fonts["helv"]!;
+      const width = font.widthOfTextAtSize(state.header.text, state.header.fontSize);
+      page.drawText(state.header.text, {
+        x: (dw - width) / 2,
+        y: dh - state.header.fontSize - 15,
+        size: state.header.fontSize,
+        font,
+        color: hexToRgb(state.header.color),
+      });
+    }
+
+    // draw footer
+    if (state.footer?.show && state.footer.text) {
+      const font = fonts["helv"]!;
+      const width = font.widthOfTextAtSize(state.footer.text, state.footer.fontSize);
+      page.drawText(state.footer.text, {
+        x: (dw - width) / 2,
+        y: 15,
+        size: state.footer.fontSize,
+        font,
+        color: hexToRgb(state.footer.color),
+      });
+    }
   }
 
   out.setTitle(state.meta.title || state.filename);
   out.setAuthor(state.meta.author);
   out.setSubject(state.meta.subject);
   out.setKeywords(state.meta.keywords ? state.meta.keywords.split(",").map((k) => k.trim()) : []);
-  out.setProducer("Daniwest PDF Studio");
-  out.setCreator("Daniwest PDF Studio");
+  out.setProducer("PDF Editor Kenya");
+  out.setCreator("PDF Editor Kenya");
 
   return out.save();
 }
