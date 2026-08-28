@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { getPageSizes, loadPdf } from "./pdfjs";
-import { pageStateFromSizes } from "./export";
+import { getTemplateState } from "./templates";
+import { exportPdf, pageStateFromSizes } from "./export";
 import {
   clearDocState,
   loadDocState,
@@ -160,6 +161,20 @@ export function useEditor() {
     }
     setLoading("Loading PDF…");
     try {
+      // Get Logo Data URL
+      let logoDataUrl = "";
+      try {
+        const resp = await fetch("/pdf editor.png");
+        const blob = await resp.blob();
+        logoDataUrl = await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result as string);
+          reader.readAsDataURL(blob);
+        });
+      } catch (err) {
+        console.warn("Branding logo fetch failed", err);
+      }
+
       const buf = new Uint8Array(await file.arrayBuffer());
       const proxy = await loadPdf(buf);
       setLoading("Rendering pages…");
@@ -170,9 +185,11 @@ export function useEditor() {
         filename: file.name,
         pages: pageStateFromSizes(sizes, uid),
         objects: [],
-        meta: { title: file.name.replace(/\.pdf$/i, ""), author: "", subject: "", keywords: "" },
+        meta: { title: file.name.replace(/\.pdf$/i, ""), author: "My World Africa", subject: "", keywords: "" },
         header: { text: "PDF Editor Kenya", show: true, fontSize: 10, color: "#94a3b8" },
-        footer: { text: "© 2026 Online World Kenya • 0701460110", show: true, fontSize: 10, color: "#94a3b8" },
+        footer: { text: "© 2026 My World Africa • 0701460110", show: true, fontSize: 10, color: "#94a3b8" },
+        watermark: { text: "ORIGINAL DOCUMENT", show: false, opacity: 0.05, color: "#000000" },
+        branding: { logoUrl: logoDataUrl || null, showLogo: !!logoDataUrl, position: "top-center" },
         updatedAt: Date.now(),
       };
       past.current = [];
@@ -187,12 +204,13 @@ export function useEditor() {
       setActivePageId(state.pages[0]?.id ?? null);
       setSelectedId(null);
       setStatus("saved");
+      refreshDocs();
     } catch {
       setError("Unable to open PDF. This file appears to be corrupted or password protected.");
     } finally {
       setLoading(null);
     }
-  }, []);
+  }, [refreshDocs]);
 
   const closeDoc = useCallback(() => {
     clearDocState();
@@ -518,6 +536,50 @@ export function useEditor() {
     toast.success("Share link copied to clipboard!");
   }, [refreshDocs]);
 
+  const openTemplate = useCallback(async (templateId: string) => {
+    setLoading("Preparing template...");
+    try {
+      const state = getTemplateState(templateId);
+
+      // Load and embed the logo
+      try {
+        const resp = await fetch("/pdf editor.png");
+        const blob = await resp.blob();
+        const dataUrl = await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result as string);
+          reader.readAsDataURL(blob);
+        });
+
+        state.objects = state.objects.map(o =>
+          o.id === "template-logo" ? { ...o, dataUrl } as any : o
+        );
+        state.branding = { logoUrl: dataUrl, showLogo: true, position: "top-center" };
+      } catch (err) {
+        console.warn("Failed to load logo for template:", err);
+      }
+
+      const bytes = await exportPdf(state, null);
+
+      await saveFileBytes(state.id, bytes);
+      saveDocState(state);
+
+      setBytes(bytes);
+      setPdf(null); // No proxy for blank-based templates initially, pdfjs will load from bytes if needed
+      setDoc(state);
+      setIsEditMode(false);
+      setActivePageId(state.pages[0]?.id ?? null);
+      setSelectedId(null);
+      setStatus("saved");
+      refreshDocs();
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to load template");
+    } finally {
+      setLoading(null);
+    }
+  }, [refreshDocs]);
+
   return {
     doc,
     pdf,
@@ -537,6 +599,7 @@ export function useEditor() {
     zoom,
     setZoom,
     openFile,
+    openTemplate,
     closeDoc,
     addObject,
     updateObject,

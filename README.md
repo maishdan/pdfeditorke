@@ -1,6 +1,6 @@
 # PDF Editor Kenya
 
-Professional PDF editor by **Online World Kenya**.
+Professional PDF editor by **My World Africa**.
 
 ## Features
 
@@ -13,7 +13,7 @@ Professional PDF editor by **Online World Kenya**.
 
 ## Contact
 
-**Online World Kenya**
+**My World Africa**
 Phone: 0701460110
 
 ## Technology Stack

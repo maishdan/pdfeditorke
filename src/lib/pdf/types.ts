@@ -123,6 +123,17 @@ export interface DocState {
     fontSize: number;
     color: string;
   };
+  watermark?: {
+    text: string;
+    show: boolean;
+    opacity: number;
+    color: string;
+  };
+  branding?: {
+    logoUrl: string | null;
+    showLogo: boolean;
+    position: "top-center" | "top-right" | "top-left";
+  };
   updatedAt: number;
   isStarred?: boolean;
   isDeleted?: boolean;

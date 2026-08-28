@@ -5,13 +5,19 @@ import { EditorToolbar } from "@/components/editor/EditorToolbar";
 import { ThumbnailSidebar } from "@/components/editor/ThumbnailSidebar";
 import { PropertiesSidebar } from "@/components/editor/PropertiesSidebar";
 import { PdfCanvas } from "@/components/editor/PdfCanvas";
-import { Loader2, Settings2, BookOpen, ChevronLeft, ChevronUp, ChevronDown } from "lucide-react";
+import { Loader2, Settings2, BookOpen, ChevronLeft, ChevronUp, ChevronDown, MessageCircle } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { ToolId } from "@/lib/pdf/types";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export const Route = createFileRoute("/editor/$documentId")({
   validateSearch: (search: Record<string, unknown>): { tool?: ToolId; mode?: "edit" } => {
@@ -263,17 +269,28 @@ function EditorPage() {
           </div>
 
           {/* Footer */}
-          <footer className="h-10 border-t bg-chrome flex items-center justify-between px-6 text-[11px] text-chrome-muted shrink-0">
+          <footer className="h-10 border-t bg-chrome flex items-center justify-between px-6 text-[10px] text-chrome-muted shrink-0">
             <div className="flex items-center gap-4">
-              <img src="/pdf editor.png" alt="Logo" className="h-4 w-auto grayscale brightness-200 opacity-60" />
+              <div className="bg-white/10 p-1 rounded-sm">
+                <img src="/pdf editor.png" alt="Logo" className="h-3 w-auto brightness-0 invert opacity-50" />
+              </div>
               <span>© 2026 PDF Editor Kenya</span>
               <Separator orientation="vertical" className="h-3 bg-chrome-border" />
-              <span>Powered by <span className="font-semibold text-chrome-foreground">Online World Kenya</span></span>
+              <span>powered by <i className="font-semibold text-chrome-foreground">my world africa</i></span>
             </div>
-            <div className="flex items-center gap-6">
-              <span>Contact: 0701460110</span>
+            <div className="flex items-center gap-6 font-bold">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <a href="https://wa.me/254701460110" target="_blank" rel="noreferrer" className="flex items-center justify-center hover:scale-110 transition-transform">
+                      <img src="/whatsapp.jfif" alt="WhatsApp" className="h-5 w-5 rounded-full" />
+                    </a>
+                  </TooltipTrigger>
+                  <TooltipContent>WhatsApp Support</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
               {editor.selected && (
-                <span className="font-mono bg-chrome-hover px-2 py-0.5 rounded text-chrome-foreground">
+                <span className="font-mono bg-chrome-hover px-2 py-0.5 rounded text-chrome-foreground hidden md:inline">
                   OBJ: {editor.selected.type.toUpperCase()} | X: {Math.round(editor.selected.x)} Y: {Math.round(editor.selected.y)}
                 </span>
               )}

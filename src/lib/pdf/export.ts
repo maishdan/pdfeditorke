@@ -373,6 +373,51 @@ export async function exportPdf(
         color: hexToRgb(state.footer.color),
       });
     }
+
+    // draw watermark
+    if (state.watermark?.show && state.watermark.text) {
+      const font = fonts["helv-b"]!;
+      const size = 60;
+      const width = font.widthOfTextAtSize(state.watermark.text, size);
+      const height = size;
+      page.drawText(state.watermark.text, {
+        x: (dw - width) / 2 + (width / 2),
+        y: (dh - height) / 2 + (height / 2),
+        size,
+        font,
+        color: hexToRgb(state.watermark.color),
+        opacity: state.watermark.opacity,
+        rotate: degrees(45),
+      });
+    }
+
+    // draw branding logo
+    if (state.branding?.showLogo && state.branding.logoUrl) {
+      try {
+        const logoBytes = dataUrlToBytes(state.branding.logoUrl);
+        let embeddedLogo;
+        if (state.branding.logoUrl.includes("png")) {
+          embeddedLogo = await out.embedPng(logoBytes);
+        } else {
+          embeddedLogo = await out.embedJpg(logoBytes);
+        }
+
+        const logoWidth = 50;
+        const logoHeight = (embeddedLogo.height / embeddedLogo.width) * logoWidth;
+        let logoX = (dw - logoWidth) / 2;
+        if (state.branding.position === "top-left") logoX = 20;
+        if (state.branding.position === "top-right") logoX = dw - logoWidth - 20;
+
+        page.drawImage(embeddedLogo, {
+          x: logoX,
+          y: dh - logoHeight - 20,
+          width: logoWidth,
+          height: logoHeight,
+        });
+      } catch (err) {
+        console.error("Failed to draw branding logo:", err);
+      }
+    }
   }
 
   out.setTitle(state.meta.title || state.filename);
