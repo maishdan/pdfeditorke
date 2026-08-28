@@ -10,26 +10,27 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Sparkles, Brain, Wand2, Info } from "lucide-react";
+import { Sparkles, Brain, Wand2, Info, Plus, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 interface Props {
   editor: EditorApi;
+  pageId: string;
 }
 
-export function PdfCanvas({ editor }: Props) {
+export function PdfCanvas({ editor, pageId }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const textLayerRef = useRef<HTMLDivElement>(null);
   const zoom = editor.zoom;
 
-  const activePage = editor.doc?.pages.find(p => p.id === editor.activePageId);
-  const pageObjects = editor.doc?.objects.filter(o => o.pageId === editor.activePageId) || [];
+  const activePage = editor.doc?.pages.find(p => p.id === pageId);
+  const pageObjects = editor.doc?.objects.filter(o => o.pageId === pageId) || [];
 
   const [isDrawing, setIsDrawing] = useState(false);
   const [dragStart, setDragStart] = useState<{ x: number, y: number } | null>(null);
-  const [aiPopup, setAiPopup] = useState<{ x: number, y: number, text: string } | null>(null);
+  const [aiPopup, setAiPopup] = useState<{ x: number, y: number, text: string, loading: boolean } | null>(null);
   const renderTaskRef = useRef<any>(null);
 
   useEffect(() => {
@@ -188,25 +189,42 @@ export function PdfCanvas({ editor }: Props) {
       const content = prompt("Enter content for QR Code (URL or Text):");
       if (!content) return;
 
-      const size = 150;
+      const size = 200;
       const url = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(content)}`;
 
-      const newImg: EditorObj = {
-        id: uid(),
-        pageId: activePage.id,
-        type: "image",
-        dataUrl: url,
-        kind: "image",
-        x: x - size / 2,
-        y: y - size / 2,
-        w: size,
-        h: size,
-        rotation: 0,
-        opacity: 1,
-      };
-      editor.addObject(newImg);
-      editor.setSelectedTool("select");
-      toast.success("QR Code generated successfully");
+      toast.promise(
+        (async () => {
+          const res = await fetch(url);
+          const blob = await res.blob();
+          return new Promise<string>((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result as string);
+            reader.readAsDataURL(blob);
+          });
+        })(),
+        {
+          loading: "Generating QR Code...",
+          success: (dataUrl) => {
+            const newImg: EditorObj = {
+              id: uid(),
+              pageId: activePage.id,
+              type: "image",
+              dataUrl,
+              kind: "image",
+              x: x - 75,
+              y: y - 75,
+              w: 150,
+              h: 150,
+              rotation: 0,
+              opacity: 1,
+            };
+            editor.addObject(newImg);
+            editor.setSelectedTool("select");
+            return "QR Code added!";
+          },
+          error: "Failed to generate QR Code. Check connection.",
+        }
+      );
       return;
     }
 
@@ -465,16 +483,34 @@ export function PdfCanvas({ editor }: Props) {
         editor.updateObject("temp-drag", { id: finalId }, true);
 
         if (editor.selectedTool === "askAi") {
-          // Detect text under the selection
-          const { x, y, w, h } = temp;
-          const rect = containerRef.current?.getBoundingClientRect();
-          if (rect) {
-            setAiPopup({
-              x: e.clientX,
-              y: e.clientY,
-              text: "Selected area for AI analysis..."
-            });
-          }
+          setAiPopup({
+            x: e.clientX,
+            y: e.clientY,
+            text: "Analyzing selected content...",
+            loading: true
+          });
+
+          // Match Font logic integrated into AI:
+          const target = e.target as HTMLElement;
+          const span = target.closest("span");
+
+          setTimeout(() => {
+            if (span) {
+              const style = window.getComputedStyle(span);
+              const rawFont = style.fontFamily.split(",")[0].replace(/['"]/g, "");
+              setAiPopup(prev => prev ? {
+                ...prev,
+                loading: false,
+                text: `Content Analysis: Found text in ${rawFont} (${style.fontSize}). This looks like document metadata or body text.`
+              } : null);
+            } else {
+              setAiPopup(prev => prev ? {
+                ...prev,
+                loading: false,
+                text: "Selection Analysis: This area contains mostly visual graphics or whitespace."
+              } : null);
+            }
+          }, 1000);
         }
       }
       setDragStart(null);
@@ -583,6 +619,7 @@ export function PdfCanvas({ editor }: Props) {
               obj={obj}
               zoom={zoom}
               tool={editor.selectedTool}
+              others={pageObjects.filter(o => o.id !== obj.id)}
               selected={editor.selectedId === obj.id}
               onSelect={() => editor.setSelectedId(obj.id)}
               onChange={(patch, record) => editor.updateObject(obj.id, patch, record)}
@@ -611,30 +648,39 @@ export function PdfCanvas({ editor }: Props) {
               </button>
             </div>
             <div className="p-4 space-y-3">
-              <div className="text-[11px] text-muted-foreground bg-muted/30 p-2 rounded border italic">
-                "{aiPopup.text}"
+              <div className="text-[11px] text-muted-foreground bg-muted/30 p-2 rounded border italic min-h-[40px] flex items-center">
+                {aiPopup.loading ? (
+                  <div className="flex items-center gap-2">
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    Processing selection...
+                  </div>
+                ) : aiPopup.text}
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <Button variant="outline" size="sm" className="text-[10px] h-8 gap-1" onClick={() => {
-                  toast.success("AI: Analyzing font properties...");
-                  setAiPopup(null);
-                  editor.setSelectedTool("fontPicker");
-                }}>
-                  <Info className="h-3 w-3" /> Detect Font
-                </Button>
-                <Button variant="outline" size="sm" className="text-[10px] h-8 gap-1" onClick={() => {
-                  toast.info("AI: Rephrasing text...");
-                  setAiPopup(null);
-                }}>
-                  <Wand2 className="h-3 w-3" /> Rephrase
-                </Button>
-              </div>
-              <div className="relative">
-                <Input placeholder="Ask anything about this selection..." className="text-xs h-9 pr-8" />
-                <Button size="icon" variant="ghost" className="absolute right-0 top-0 h-9 w-8 text-brand">
-                  <Brain className="h-4 w-4" />
-                </Button>
-              </div>
+              {!aiPopup.loading && (
+                <>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button variant="outline" size="sm" className="text-[10px] h-8 gap-1" onClick={() => {
+                      toast.success("AI: Analyzing font properties...");
+                      setAiPopup(null);
+                      editor.setSelectedTool("fontPicker");
+                    }}>
+                      <Info className="h-3 w-3" /> Detect Font
+                    </Button>
+                    <Button variant="outline" size="sm" className="text-[10px] h-8 gap-1" onClick={() => {
+                      toast.info("AI: Rephrasing text...");
+                      setAiPopup(null);
+                    }}>
+                      <Wand2 className="h-3 w-3" /> Rephrase
+                    </Button>
+                  </div>
+                  <div className="relative">
+                    <Input placeholder="Ask anything about this selection..." className="text-xs h-9 pr-8" />
+                    <Button size="icon" variant="ghost" className="absolute right-0 top-0 h-9 w-8 text-brand">
+                      <Brain className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>

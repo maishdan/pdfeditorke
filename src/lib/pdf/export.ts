@@ -310,12 +310,16 @@ export async function exportPdf(
     if (o.type === "image") {
       try {
         const bytes = dataUrlToBytes(o.dataUrl);
-        const embedded = o.dataUrl.startsWith("data:image/jpeg")
-          ? await out.embedJpg(bytes)
-          : await out.embedPng(bytes);
+        const lower = o.dataUrl.toLowerCase();
+        let embedded;
+        if (lower.startsWith("data:image/jpeg") || lower.startsWith("data:image/jpg")) {
+          embedded = await out.embedJpg(bytes);
+        } else {
+          embedded = await out.embedPng(bytes);
+        }
         images.set(o.id, embedded);
-      } catch {
-        /* skip unreadable image */
+      } catch (err) {
+        console.error("Failed to embed image:", o.id, err);
       }
     }
   }

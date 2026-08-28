@@ -72,12 +72,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "PDF Editor Kenya" },
-      { name: "description", content: "Professional PDF editor by Online World Kenya. Edit, sign, and organize your documents." },
+      { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" },
+      { title: "PDF Editor Kenya - Edit PDF for Free Online" },
+      { name: "description", content: "Professional PDF editor by Online World Kenya. Edit, sign, and organize your documents 100% for free. No registration required. High-quality PDF editing tools including text edit, AI font matching, and redaction." },
       { name: "author", content: "Online World Kenya" },
-      { property: "og:title", content: "PDF Editor Kenya" },
-      { property: "og:description", content: "Professional PDF editor for editing, signing, and organizing documents." },
+      { property: "og:title", content: "PDF Editor Kenya - Free PDF Editor" },
+      { property: "og:description", content: "Edit your PDF documents for free. Professional tools including AI font matching, QR code generation, and secure redaction. Powered by Online World Kenya." },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "/favicon-192x192.png" },
       { name: "twitter:card", content: "summary_large_image" },

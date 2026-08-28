@@ -11,7 +11,6 @@ import {
   Share2,
   MoreHorizontal,
   ChevronLeft,
-  CheckCircle2,
   Loader2,
   MousePointer2,
   Type,
@@ -35,6 +34,7 @@ import {
   ChevronDown,
   QrCode,
   Sparkles,
+  Maximize2,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -127,228 +127,134 @@ export function EditorToolbar({ editor }: Props) {
     }
   };
 
+  const activeTool = TOOLS.find(t => t.id === selectedTool) || TOOLS[0]!;
+
   return (
     <TooltipProvider>
-      <header className="flex h-14 w-full flex-col border-b bg-chrome text-chrome-foreground shadow-sm">
-        <div className="flex h-14 items-center justify-between px-4">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" className="text-chrome-muted hover:text-white" asChild>
+      <header className="flex h-14 w-full border-b bg-chrome text-chrome-foreground shadow-sm shrink-0 overflow-hidden">
+        <div className="flex w-full h-14 items-center justify-between px-2 md:px-4">
+
+          {/* LEFT SECTION: Logo & Back */}
+          <div className="flex items-center gap-1 shrink-0 overflow-hidden">
+            <Button variant="ghost" size="icon" className="text-chrome-muted hover:text-white shrink-0 h-9 w-9" asChild>
               <a href="/">
                 <ChevronLeft className="h-5 w-5" />
               </a>
             </Button>
 
-            <div className="flex items-center gap-3">
-              <img src="/pdf editor.png" alt="Logo" className="h-8 w-auto" />
-              <div className="flex flex-col">
-                <h1 className="max-w-[150px] truncate font-bold leading-none">
+            <img src="/pdf editor.png" alt="Logo" className="h-7 w-auto shrink-0 mx-1 hidden xs:block" />
+
+            {!isMobile && (
+              <div className="flex flex-col overflow-hidden max-w-[120px] lg:max-w-none">
+                <h1 className="truncate font-bold leading-none text-sm whitespace-nowrap">
                   PDF Editor <span className="text-brand">Kenya</span>
                 </h1>
-                <div className="mt-1 flex items-center gap-1.5 text-[10px] text-chrome-muted font-medium truncate max-w-[150px]">
-                  {editor.doc?.filename} • <span className="text-green-500">Online</span>
-                </div>
-              </div>
-            </div>
-
-            <Separator orientation="vertical" className="mx-2 h-6 bg-chrome-border" />
-
-            <div className="flex items-center gap-1">
-              <Button
-                variant={isEditing ? "default" : "ghost"}
-                size="sm"
-                className={cn(
-                  "gap-2 transition-all duration-300",
-                  isEditing
-                    ? "bg-emerald-500 text-white hover:bg-emerald-600 shadow-lg shadow-emerald-500/20 px-4"
-                    : "text-brand hover:bg-brand/10"
-                )}
-                onClick={handleEditClick}
-              >
-                <FileEdit className={cn("h-4 w-4", isEditing && "animate-pulse")} />
-                {isEditing ? "Edit Mode ON" : "Edit PDF"}
-              </Button>
-            </div>
-
-            <Separator orientation="vertical" className="mx-2 h-6 bg-chrome-border shrink-0" />
-
-            {isMobile ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="gap-2 text-brand">
-                    <tool.icon className="h-4 w-4" />
-                    <ChevronDown className="h-3 w-3" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-56">
-                  <DropdownMenuLabel>Tools</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  {TOOLS.map((tool) => (
-                    <DropdownMenuItem
-                      key={tool.id}
-                      onClick={() => editor.setSelectedTool(tool.id)}
-                      className={cn(selectedTool === tool.id && "bg-brand/10 text-brand")}
-                    >
-                      <tool.icon className="mr-2 h-4 w-4" />
-                      {tool.label}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : (
-              <div className="flex items-center gap-0.5">
-                {TOOLS.map((tool) => (
-                  <Tooltip key={tool.id}>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className={cn(
-                          "h-9 w-9 text-chrome-foreground hover:bg-chrome-hover",
-                          selectedTool === tool.id && "bg-brand text-white hover:bg-brand"
-                        )}
-                        onClick={() => editor.setSelectedTool(tool.id)}
-                      >
-                        <tool.icon className="h-4 w-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      {tool.label} {tool.shortcut && `(${tool.shortcut})`}
-                    </TooltipContent>
-                  </Tooltip>
-                ))}
+                <span className="text-[10px] text-chrome-muted truncate">{editor.doc?.filename}</span>
               </div>
             )}
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
-            {!isMobile && (
-              <>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      disabled={!editor.canUndo}
-                      onClick={editor.undo}
-                      className="text-chrome-foreground hover:bg-chrome-hover"
-                    >
-                      <Undo2 className="h-4 w-4" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Undo (Ctrl+Z)</TooltipContent>
-                </Tooltip>
-
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      disabled={!editor.canRedo}
-                      onClick={editor.redo}
-                      className="text-chrome-foreground hover:bg-chrome-hover"
-                    >
-                      <Redo2 className="h-4 w-4" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Redo (Ctrl+Y)</TooltipContent>
-                </Tooltip>
-
-                <Separator orientation="vertical" className="mx-2 h-6 bg-chrome-border" />
-              <div className="flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-chrome-foreground hover:bg-chrome-hover h-8 w-8"
-                onClick={() => editor.setZoom(Math.max(0.1, editor.zoom - 0.1))}
-              >
-                <Minus className="h-4 w-4" />
-              </Button>
-              <span className="w-10 text-center text-xs font-medium shrink-0">
-                {Math.round(editor.zoom * 100)}%
+          {/* MIDDLE SECTION: Tools & Edit Toggle */}
+          <div className="flex flex-1 items-center justify-center gap-1 md:gap-2 min-w-0 px-2 overflow-hidden">
+            <Button
+              variant={isEditing ? "default" : "ghost"}
+              size="sm"
+              className={cn(
+                "gap-2 transition-all duration-300 h-9 px-2 md:px-3 shrink-0",
+                isEditing
+                  ? "bg-emerald-500 text-white hover:bg-emerald-600 shadow-md"
+                  : "text-brand hover:bg-brand/10"
+              )}
+              onClick={handleEditClick}
+            >
+              <FileEdit className={cn("h-4 w-4", isEditing && "animate-pulse")} />
+              <span className={cn("text-[10px] md:text-xs font-bold whitespace-nowrap hidden sm:inline")}>
+                {isEditing ? "Edit Mode" : "Edit PDF"}
               </span>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-chrome-foreground hover:bg-chrome-hover h-8 w-8"
-                onClick={() => editor.setZoom(Math.min(5, editor.zoom + 0.1))}
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-chrome-foreground hover:bg-chrome-hover h-8 w-8"
-                onClick={() => {
-                  const winWidth = window.innerWidth - (isMobile ? 80 : 500);
-                  const pageWidth = editor.doc?.pages.find(p => p.id === editor.activePageId)?.pw || 595;
-                  editor.setZoom(winWidth / pageWidth);
-                }}
-              >
-                <Maximize2 className="h-4 w-4" />
-              </Button>
-            </div>
+            </Button>
 
-            {!isMobile && (
-              <>
-                <Separator orientation="vertical" className="mx-2 h-6 bg-chrome-border" />
+            <Separator orientation="vertical" className="h-6 bg-chrome-border shrink-0" />
 
-                <div className="flex items-center gap-2">
-                  <div className="relative group">
-                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-chrome-muted group-focus-within:text-brand transition-colors" />
-                    <Input
-                      placeholder="Search in PDF..."
-                      className="h-8 w-40 pl-8 bg-chrome-hover border-chrome-border text-xs focus-visible:ring-brand"
-                      onKeyDown={async (e) => {
-                        if (e.key === "Enter") {
-                          const q = (e.target as HTMLInputElement).value;
-                          if (!q || !editor.pdf) return;
-                          toast.promise(
-                            (async () => {
-                              for (let i = 1; i <= editor.pdf!.numPages; i++) {
-                                const page = await editor.pdf!.getPage(i);
-                                const content = await page.getTextContent();
-                                const text = content.items.map((it: any) => it.str).join(" ");
-                                if (text.toLowerCase().includes(q.toLowerCase())) {
-                                  const pageState = editor.doc?.pages.find(p => p.src === i - 1);
-                                  if (pageState) {
-                                    editor.setActivePageId(pageState.id);
-                                    return `Found on page ${i}`;
-                                  }
-                                }
-                              }
-                              throw new Error("No matches found");
-                            })(),
-                            {
-                              loading: "Searching document...",
-                              success: (msg) => msg,
-                              error: (err) => err.message,
-                            }
-                          );
-                        }
-                      }}
-                    />
-                  </div>
+            {/* Responsive Tool Layout */}
+            <div className="flex items-center min-w-0">
+              {isMobile ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm" className="h-9 gap-2 text-brand bg-chrome-hover/30 px-3">
+                      <activeTool.icon className="h-4 w-4" />
+                      <ChevronDown className="h-3 w-3 opacity-50" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="center" className="w-56 max-h-[70vh] overflow-y-auto no-scrollbar">
+                    <DropdownMenuLabel className="text-[10px] uppercase text-muted-foreground tracking-widest">Editing Tools</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {TOOLS.map((tool) => (
+                      <DropdownMenuItem
+                        key={tool.id}
+                        onClick={() => editor.setSelectedTool(tool.id)}
+                        className={cn("text-xs py-2.5", selectedTool === tool.id && "bg-brand/10 text-brand font-bold")}
+                      >
+                        <tool.icon className="mr-3 h-4 w-4" />
+                        {tool.label}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <div className="flex items-center gap-0.5 overflow-x-auto no-scrollbar max-w-full">
+                  {TOOLS.slice(0, 10).map((tool) => (
+                    <Tooltip key={tool.id}>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className={cn(
+                            "h-9 w-9 shrink-0 text-chrome-foreground hover:bg-chrome-hover",
+                            selectedTool === tool.id && "bg-brand text-white hover:bg-brand"
+                          )}
+                          onClick={() => editor.setSelectedTool(tool.id)}
+                        >
+                          <tool.icon className="h-4 w-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent className="text-xs">
+                        {tool.label}
+                      </TooltipContent>
+                    </Tooltip>
+                  ))}
+
+                  {/* More Tools Dropdown for Desktop if screen not wide enough */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-9 w-9 text-chrome-muted hover:text-white shrink-0">
+                        <ChevronDown className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="center" className="w-56 overflow-y-auto no-scrollbar">
+                      {TOOLS.slice(10).map((tool) => (
+                        <DropdownMenuItem
+                          key={tool.id}
+                          onClick={() => editor.setSelectedTool(tool.id)}
+                          className={cn("text-xs py-2", selectedTool === tool.id && "bg-brand/10 text-brand")}
+                        >
+                          <tool.icon className="mr-3 h-4 w-4" />
+                          {tool.label}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
+              )}
+            </div>
+          </div>
 
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-chrome-foreground hover:bg-chrome-hover"
-                  onClick={() => window.print()}
-                >
-                  <Printer className="h-4 w-4" />
-                </Button>
-
-                <Button variant="ghost" size="icon" className="text-chrome-foreground hover:bg-chrome-hover">
-                  <Share2 className="h-4 w-4" />
-                </Button>
-              </>
-            )}
-
+          {/* RIGHT SECTION: Actions */}
+          <div className="flex items-center gap-1 shrink-0 ml-1">
+            {/* Download/Export Button */}
             <Button
               className={cn(
-                "ml-2 bg-brand text-white hover:bg-brand/90",
-                isMobile ? "h-8 px-3 text-xs" : ""
+                "bg-brand text-white hover:bg-brand/90 font-bold transition-all shadow-lg shadow-brand/20",
+                isMobile ? "h-9 w-9 px-0 rounded-full" : "h-9 px-4 rounded-md"
               )}
               onClick={handleDownload}
               disabled={exporting}
@@ -358,146 +264,104 @@ export function EditorToolbar({ editor }: Props) {
               ) : (
                 <Download className={cn("h-4 w-4", !isMobile && "mr-2")} />
               )}
-              {!isMobile && "DOWNLOAD PDF"}
+              {!isMobile && "EXPORT"}
             </Button>
 
-            {isMobile && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="text-chrome-foreground">
-                    <MoreHorizontal className="h-5 w-5" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-48">
-                  <DropdownMenuItem onClick={editor.undo} disabled={!editor.canUndo}>
-                    <Undo2 className="mr-2 h-4 w-4" /> Undo
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={editor.redo} disabled={!editor.canRedo}>
-                    <Redo2 className="mr-2 h-4 w-4" /> Redo
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => window.print()}>
-                    <Printer className="mr-2 h-4 w-4" /> Print
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setShowMeta(true)}>
-                    <FileText className="mr-2 h-4 w-4" /> Properties
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-
-            {isMobile && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="text-chrome-foreground">
-                    <Plus className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 text-xs">
-                  <DropdownMenuLabel>Page Actions</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => editor.addBlankPage()}>
-                    <FileText className="mr-2 h-4 w-4" /> Add Blank Page
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => {
-                    const input = document.createElement("input");
-                    input.type = "file";
-                    input.accept = ".pdf";
-                    input.onchange = (e: any) => {
-                      const file = e.target.files?.[0];
-                      if (file) editor.openFile(file);
-                    };
-                    input.click();
-                  }}>
-                    <Plus className="mr-2 h-4 w-4" /> Insert PDF
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-
-            {!isMobile && (
-              <>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="text-chrome-foreground hover:bg-chrome-hover"
-                      onClick={() => {
-                        const input = document.createElement("input");
-                        input.type = "file";
-                        input.accept = ".pdf";
-                        input.onchange = async (e: any) => {
-                          const file = e.target.files?.[0];
-                          if (file) editor.openFile(file); // For now it opens, but adding merge logic is better
-                        };
-                        input.click();
-                      }}
-                    >
-                      <Plus className="h-4 w-4" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Merge PDF (Insert pages)</TooltipContent>
-                </Tooltip>
-
-                <Separator orientation="vertical" className="mx-2 h-6 bg-chrome-border" />
-
-                <Dialog open={showMeta} onOpenChange={setShowMeta}>
-                  <DialogTrigger asChild>
-                    <Button variant="ghost" size="icon" className="text-chrome-foreground hover:bg-chrome-hover">
-                      <FileText className="h-4 w-4" />
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Document Properties</DialogTitle>
-                      <DialogDescription>
-                        Edit the PDF metadata and information.
-                      </DialogDescription>
-                    </DialogHeader>
-                    <div className="grid gap-4 py-4">
-                      <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="title" className="text-right">Title</Label>
-                        <Input
-                          id="title"
-                          className="col-span-3"
-                          value={editor.doc?.meta.title}
-                          onChange={(e) => editor.setMeta({ title: e.target.value })}
-                        />
-                      </div>
-                      <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="author" className="text-right">Author</Label>
-                        <Input
-                          id="author"
-                          className="col-span-3"
-                          value={editor.doc?.meta.author}
-                          onChange={(e) => editor.setMeta({ author: e.target.value })}
-                        />
-                      </div>
-                      <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="subject" className="text-right">Subject</Label>
-                        <Input
-                          id="subject"
-                          className="col-span-3"
-                          value={editor.doc?.meta.subject}
-                          onChange={(e) => editor.setMeta({ subject: e.target.value })}
-                        />
-                      </div>
-                    </div>
-                    <DialogFooter>
-                      <Button onClick={() => setShowMeta(false)}>Close</Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
-
-                <Button variant="ghost" size="icon" className="text-chrome-foreground hover:bg-chrome-hover">
+            {/* Zoom & More Menu */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-9 w-9 text-chrome-muted hover:text-white shrink-0">
                   <MoreHorizontal className="h-5 w-5" />
                 </Button>
-              </>
-            )}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64">
+                <DropdownMenuLabel className="text-[10px] uppercase text-muted-foreground tracking-widest">Workspace Settings</DropdownMenuLabel>
+                <div className="p-2 space-y-3">
+                   <div className="flex items-center justify-between gap-4">
+                      <span className="text-xs font-medium">Zoom</span>
+                      <div className="flex items-center gap-1">
+                        <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => editor.setZoom(Math.max(0.1, editor.zoom - 0.1))}><Minus className="h-3 w-3"/></Button>
+                        <span className="text-[11px] w-10 text-center font-mono">{Math.round(editor.zoom * 100)}%</span>
+                        <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => editor.setZoom(Math.min(5, editor.zoom + 0.1))}><Plus className="h-3 w-3"/></Button>
+                      </div>
+                   </div>
+                   <Button
+                    variant="secondary"
+                    size="sm"
+                    className="w-full text-xs h-8 gap-2"
+                    onClick={() => {
+                      const padding = isMobile ? 40 : 400;
+                      const winWidth = window.innerWidth - padding;
+                      const pageWidth = editor.doc?.pages.find(p => p.id === editor.activePageId)?.pw || 595;
+                      editor.setZoom(winWidth / pageWidth);
+                    }}
+                   >
+                    <Maximize2 className="h-3.5 w-3.5" /> Fit to Screen
+                   </Button>
+                </div>
+
+                <DropdownMenuSeparator />
+
+                <DropdownMenuItem onClick={editor.undo} disabled={!editor.canUndo} className="text-xs py-2">
+                  <Undo2 className="mr-3 h-4 w-4" /> Undo (Ctrl+Z)
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={editor.redo} disabled={!editor.canRedo} className="text-xs py-2">
+                  <Redo2 className="mr-3 h-4 w-4" /> Redo (Ctrl+Y)
+                </DropdownMenuItem>
+
+                <DropdownMenuSeparator />
+
+                <DropdownMenuItem onClick={() => editor.addBlankPage()} className="text-xs py-2">
+                  <Plus className="mr-3 h-4 w-4" /> Add New Page
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => window.print()} className="text-xs py-2">
+                  <Printer className="mr-3 h-4 w-4" /> Print Document
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setShowMeta(true)} className="text-xs py-2">
+                  <FileText className="mr-3 h-4 w-4" /> Document Info & Meta
+                </DropdownMenuItem>
+
+                <DropdownMenuSeparator />
+
+                <div className="p-2">
+                  <Button variant="ghost" className="w-full justify-start text-xs h-8 text-brand hover:text-brand hover:bg-brand/10 px-2">
+                    <Share2 className="mr-3 h-4 w-4" /> Share Workspace
+                  </Button>
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </header>
+
+      {/* Meta Properties Dialog (Unchanged logic, just ensure size is okay) */}
+      <Dialog open={showMeta} onOpenChange={setShowMeta}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Document Properties</DialogTitle>
+            <DialogDescription>
+              Edit PDF metadata and document settings.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4 text-xs">
+              <Label htmlFor="title" className="text-right whitespace-nowrap">Title</Label>
+              <Input id="title" className="col-span-3 h-8 text-xs" value={editor.doc?.meta.title} onChange={(e) => editor.setMeta({ title: e.target.value })} />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4 text-xs">
+              <Label htmlFor="author" className="text-right whitespace-nowrap">Author</Label>
+              <Input id="author" className="col-span-3 h-8 text-xs" value={editor.doc?.meta.author} onChange={(e) => editor.setMeta({ author: e.target.value })} />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4 text-xs">
+              <Label htmlFor="subject" className="text-right whitespace-nowrap">Subject</Label>
+              <Input id="subject" className="col-span-3 h-8 text-xs" value={editor.doc?.meta.subject} onChange={(e) => editor.setMeta({ subject: e.target.value })} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setShowMeta(false)} size="sm">Save Changes</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </TooltipProvider>
   );
 }

@@ -4,19 +4,25 @@ import { renderPageToCanvas } from "@/lib/pdf/pdfjs";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
-import { Plus, Trash2, Copy, RotateCw } from "lucide-react";
+import { Plus, Trash2, Copy, RotateCw, X, ChevronLeft } from "lucide-react";
 
 interface Props {
   editor: EditorApi;
+  onClose?: () => void;
 }
 
-export function ThumbnailSidebar({ editor }: Props) {
+export function ThumbnailSidebar({ editor, onClose }: Props) {
   return (
-    <aside className="flex w-64 flex-col border-r bg-white shadow-sm">
-      <div className="border-b p-4">
+    <aside className="flex w-64 flex-col border-r bg-white shadow-sm relative h-full">
+      <div className="border-b p-4 flex items-center justify-between">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
           Pages ({editor.doc?.pages.length})
         </h2>
+        {onClose && (
+          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onClose}>
+            <X className="h-4 w-4" />
+          </Button>
+        )}
       </div>
 
       <ScrollArea className="flex-1">

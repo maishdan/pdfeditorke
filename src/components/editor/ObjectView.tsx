@@ -8,6 +8,7 @@ interface Props {
   zoom: number;
   selected: boolean;
   tool: string;
+  others: EditorObj[];
   onSelect: () => void;
   onChange: (patch: Partial<EditorObj>, record?: boolean) => void;
   onDelete: () => void;
@@ -37,6 +38,7 @@ export function ObjectView({
 }: Props) {
   const [editing, setEditing] = useState(false);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const [isAligned, setIsAligned] = useState(false);
   const textRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -68,14 +70,31 @@ export function ObjectView({
     let moved = false;
     const move = (ev: PointerEvent) => {
       const dx = (ev.clientX - sx) / zoom;
-      const dy = (ev.clientY - sy) / zoom;
+      let dy = (ev.clientY - sy) / zoom;
+
       if (!moved && Math.hypot(dx, dy) < 1) return;
       moved = true;
-      onChange({ x: ox + dx, y: oy + dy }, false);
+
+      let nextY = oy + dy;
+      let aligned = false;
+      const SNAP_THRESHOLD = 5;
+
+      // Alignment check (Horizontal line = same Y)
+      for (const other of others) {
+        if (Math.abs(nextY - other.y) < SNAP_THRESHOLD) {
+          nextY = other.y;
+          aligned = true;
+          break;
+        }
+      }
+
+      setIsAligned(aligned);
+      onChange({ x: ox + dx, y: nextY }, false);
     };
     const up = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
+      setIsAligned(false);
       if (moved) onChange({}, true);
     };
     window.addEventListener("pointermove", move);
@@ -95,6 +114,10 @@ export function ObjectView({
       let ny = y;
       let nw = w;
       let nh = h;
+
+      const SNAP_THRESHOLD = 5;
+      let aligned = false;
+
       if (corner.includes("e")) nw = Math.max(12, w + dx);
       if (corner.includes("s")) nh = Math.max(12, h + dy);
       if (corner.includes("w")) {
@@ -104,12 +127,24 @@ export function ObjectView({
       if (corner.includes("n")) {
         nh = Math.max(12, h - dy);
         ny = y + (h - nh);
+
+        // Snap top-resize to other objects' Y
+        for (const other of others) {
+          if (Math.abs(ny - other.y) < SNAP_THRESHOLD) {
+            nh = nh + (ny - other.y);
+            ny = other.y;
+            aligned = true;
+            break;
+          }
+        }
       }
+      setIsAligned(aligned);
       onChange({ x: nx, y: ny, w: nw, h: nh }, false);
     };
     const up = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
+      setIsAligned(false);
       onChange({}, true);
     };
     window.addEventListener("pointermove", move);
@@ -291,14 +326,18 @@ export function ObjectView({
         setMenu({ x: e.clientX, y: e.clientY });
       }}
       className={cn(
-        "absolute origin-center",
+        "absolute origin-center transition-shadow",
         selected ? "ring-2 ring-brand" : "hover:ring-1 hover:ring-brand/50",
+        isAligned && "ring-2 ring-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.5)]",
         editing ? "cursor-text" : "cursor-move",
         obj.type === "highlight" && "mix-blend-multiply",
       )}
       style={style}
     >
       {content}
+      {isAligned && (
+        <div className="absolute left-[-2000px] right-[-2000px] top-0 h-[1px] bg-emerald-500 pointer-events-none z-[-1] opacity-50" />
+      )}
       {obj.locked && (
         <div className="absolute right-1 top-1 p-0.5 rounded-full bg-brand text-white shadow-sm pointer-events-none">
           <Lock className="h-2 w-2" />

@@ -1,15 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEditor } from "@/lib/pdf/useEditor";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { EditorToolbar } from "@/components/editor/EditorToolbar";
 import { ThumbnailSidebar } from "@/components/editor/ThumbnailSidebar";
 import { PropertiesSidebar } from "@/components/editor/PropertiesSidebar";
 import { PdfCanvas } from "@/components/editor/PdfCanvas";
-import { Loader2, Menu, Settings2, BookOpen } from "lucide-react";
+import { Loader2, Settings2, BookOpen, ChevronLeft, ChevronUp, ChevronDown } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +21,38 @@ function EditorPage() {
   const isMobile = useIsMobile();
   const [leftOpen, setLeftOpen] = useState(false);
   const [rightOpen, setRightOpen] = useState(false);
+  const [desktopThumbnailsOpen, setDesktopThumbnailsOpen] = useState(true);
+  const [desktopSettingsOpen, setDesktopSettingsOpen] = useState(true);
+
+  // Scroll to active page when changed from sidebar
+  useEffect(() => {
+    if (editor.activePageId) {
+      const el = document.getElementById(`page-${editor.activePageId}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [editor.activePageId]);
+
+  // Observer to update active page while scrolling
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const pageId = entry.target.id.replace('page-', '');
+            if (pageId !== editor.activePageId) {
+              editor.setActivePageId(pageId);
+            }
+          }
+        });
+      },
+      { threshold: 0.5 }
+    );
+
+    const pages = document.querySelectorAll('[id^="page-"]');
+    pages.forEach(p => observer.observe(p));
+
+    return () => observer.disconnect();
+  }, [editor.doc?.pages.length]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -103,48 +134,116 @@ function EditorPage() {
   }
 
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden bg-canvas">
+    <div className="flex h-screen w-full flex-col overflow-hidden bg-canvas text-foreground">
       <EditorToolbar editor={editor} />
 
       <div className="flex flex-1 overflow-hidden relative">
+        {/* Sidebar Toggle for Desktop (Left) */}
+        {!isMobile && !desktopThumbnailsOpen && (
+          <Button
+            variant="secondary"
+            size="icon"
+            className="absolute top-4 left-4 z-50 rounded-full shadow-lg border border-brand/20 bg-white"
+            onClick={() => setDesktopThumbnailsOpen(true)}
+          >
+            <BookOpen className="h-5 w-5 text-brand" />
+          </Button>
+        )}
+
+        {/* Sidebar Toggle for Desktop (Right) */}
+        {!isMobile && !desktopSettingsOpen && (
+          <Button
+            variant="secondary"
+            size="icon"
+            className="absolute top-4 right-4 z-50 rounded-full shadow-lg border border-brand/20 bg-white"
+            onClick={() => setDesktopSettingsOpen(true)}
+          >
+            <Settings2 className="h-5 w-5 text-brand" />
+          </Button>
+        )}
+
         {/* Mobile Sidebar Triggers */}
         {isMobile && (
           <div className="absolute top-4 left-4 z-50 flex gap-2">
             <Sheet open={leftOpen} onOpenChange={setLeftOpen}>
               <SheetTrigger asChild>
-                <Button variant="secondary" size="icon" className="rounded-full shadow-md">
-                  <BookOpen className="h-5 w-5" />
+                <Button variant="secondary" size="icon" className="rounded-full shadow-md bg-white border border-brand/10">
+                  <BookOpen className="h-5 w-5 text-brand" />
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="p-0 w-64">
-                <ThumbnailSidebar editor={editor} onSelect={() => setLeftOpen(false)} />
+                <ThumbnailSidebar editor={editor} onClose={() => setLeftOpen(false)} />
               </SheetContent>
             </Sheet>
 
             <Sheet open={rightOpen} onOpenChange={setRightOpen}>
               <SheetTrigger asChild>
-                <Button variant="secondary" size="icon" className="rounded-full shadow-md">
-                  <Settings2 className="h-5 w-5" />
+                <Button variant="secondary" size="icon" className="rounded-full shadow-md bg-white border border-brand/10">
+                  <Settings2 className="h-5 w-5 text-brand" />
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="p-0 w-72">
-                <PropertiesSidebar editor={editor} />
+                <PropertiesSidebar editor={editor} onClose={() => setRightOpen(false)} />
               </SheetContent>
             </Sheet>
           </div>
         )}
 
-        {!isMobile && <ThumbnailSidebar editor={editor} />}
+        {!isMobile && desktopThumbnailsOpen && (
+          <div className="relative h-full animate-in slide-in-from-left duration-300">
+             <ThumbnailSidebar editor={editor} onClose={() => setDesktopThumbnailsOpen(false)} />
+          </div>
+        )}
 
         <div className="flex flex-1 flex-col overflow-hidden">
-          <main className="relative flex-1 overflow-auto p-4 md:p-8 flex justify-center items-start md:items-center">
-            <div className={cn(
-              "transition-all duration-300 transform origin-top",
-              isMobile ? "scale-90" : "scale-100"
-            )}>
-              {editor.activePageId && <PdfCanvas key={editor.activePageId} editor={editor} />}
+          <main className="relative flex-1 overflow-auto p-4 md:p-12 scroll-smooth bg-canvas/50">
+            <div className="flex flex-col items-center gap-16 pb-32 min-w-fit mx-auto w-full">
+              {editor.doc?.pages.map((page) => (
+                <div
+                  key={page.id}
+                  id={`page-${page.id}`}
+                  className={cn(
+                    "transition-all duration-500 transform origin-top shadow-2xl relative",
+                    isMobile ? "scale-95" : "scale-100",
+                    editor.activePageId === page.id ? "ring-[6px] ring-brand/20 rounded-sm" : ""
+                  )}
+                >
+                  <PdfCanvas editor={editor} pageId={page.id} />
+                </div>
+              ))}
             </div>
           </main>
+
+          {/* Floating Page Navigator */}
+          <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-40 bg-white/90 backdrop-blur border border-brand/20 shadow-2xl rounded-full px-4 py-1.5 flex items-center gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <Button
+               variant="ghost"
+               size="icon"
+               className="h-8 w-8 rounded-full"
+               disabled={!editor.doc || editor.doc.pages.indexOf(editor.doc.pages.find(p => p.id === editor.activePageId)!) === 0}
+               onClick={() => {
+                 const idx = editor.doc!.pages.findIndex(p => p.id === editor.activePageId);
+                 if (idx > 0) editor.setActivePageId(editor.doc!.pages[idx-1]!.id);
+               }}
+            >
+              <ChevronUp className="h-4 w-4" />
+            </Button>
+            <div className="text-[11px] font-bold text-brand min-w-[60px] text-center uppercase tracking-tighter">
+              Page {editor.doc?.pages.findIndex(p => p.id === editor.activePageId)! + 1} of {editor.doc?.pages.length}
+            </div>
+            <Button
+               variant="ghost"
+               size="icon"
+               className="h-8 w-8 rounded-full"
+               disabled={!editor.doc || editor.doc.pages.indexOf(editor.doc.pages.find(p => p.id === editor.activePageId)!) === editor.doc.pages.length - 1}
+               onClick={() => {
+                 const idx = editor.doc!.pages.findIndex(p => p.id === editor.activePageId);
+                 if (idx < editor.doc!.pages.length - 1) editor.setActivePageId(editor.doc!.pages[idx+1]!.id);
+               }}
+            >
+              <ChevronDown className="h-4 w-4" />
+            </Button>
+          </div>
 
           {/* Footer */}
           <footer className="h-10 border-t bg-chrome flex items-center justify-between px-6 text-[11px] text-chrome-muted shrink-0">
@@ -169,7 +268,12 @@ function EditorPage() {
           </footer>
         </div>
 
-        {!isMobile && <PropertiesSidebar editor={editor} />}
+        {!isMobile && desktopSettingsOpen && (
+          <PropertiesSidebar
+            editor={editor}
+            onClose={() => setDesktopSettingsOpen(false)}
+          />
+        )}
       </div>
     </div>
   );

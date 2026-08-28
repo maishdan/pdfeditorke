@@ -25,6 +25,7 @@ import {
   ChevronUp,
   ChevronDown,
   Maximize2,
+  X,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
@@ -32,18 +33,24 @@ import { Switch } from "@/components/ui/switch";
 
 interface Props {
   editor: EditorApi;
+  onClose?: () => void;
 }
 
-export function PropertiesSidebar({ editor }: Props) {
+export function PropertiesSidebar({ editor, onClose }: Props) {
   const selected = editor.selected;
 
   if (!selected) {
     return (
-      <aside className="w-72 border-l bg-white shadow-sm flex flex-col">
-        <div className="border-b p-4">
+      <aside className="w-72 border-l bg-white shadow-sm flex flex-col relative animate-in slide-in-from-right duration-300">
+        <div className="border-b p-4 flex items-center justify-between">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
             Document Settings
           </h2>
+          {onClose && (
+            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onClose}>
+              <X className="h-4 w-4" />
+            </Button>
+          )}
         </div>
         <ScrollArea className="flex-1">
           <div className="p-4 space-y-6">
@@ -195,7 +202,7 @@ export function PropertiesSidebar({ editor }: Props) {
   }
 
   return (
-    <aside className="w-72 border-l bg-white shadow-sm flex flex-col">
+    <aside className="w-72 border-l bg-white shadow-sm flex flex-col relative animate-in slide-in-from-right duration-300">
       <div className="border-b p-4 flex items-center justify-between">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
           Properties
@@ -207,9 +214,13 @@ export function PropertiesSidebar({ editor }: Props) {
           <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => editor.deleteObject(selected.id)}>
             <Trash2 className="h-4 w-4" />
           </Button>
+          {onClose && (
+            <Button variant="ghost" size="icon" className="h-8 w-8 ml-1" onClick={onClose}>
+              <X className="h-4 w-4" />
+            </Button>
+          )}
         </div>
       </div>
-
       <ScrollArea className="flex-1">
         <div className="p-4 space-y-6">
           {/* Common Properties */}
