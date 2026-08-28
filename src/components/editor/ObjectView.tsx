@@ -1,0 +1,318 @@
+import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
+import type { EditorObj } from "@/lib/pdf/types";
+
+interface Props {
+  obj: EditorObj;
+  zoom: number;
+  selected: boolean;
+  onSelect: () => void;
+  onChange: (patch: Partial<EditorObj>, record?: boolean) => void;
+  onDelete: () => void;
+  onDuplicate: () => void;
+  onLayer: (dir: "front" | "back") => void;
+}
+
+const HANDLES = [
+  ["nw", "-top-1 -left-1 cursor-nwse-resize"],
+  ["ne", "-top-1 -right-1 cursor-nesw-resize"],
+  ["sw", "-bottom-1 -left-1 cursor-nesw-resize"],
+  ["se", "-bottom-1 -right-1 cursor-nwse-resize"],
+] as const;
+
+export function ObjectView({
+  obj,
+  zoom,
+  selected,
+  onSelect,
+  onChange,
+  onDelete,
+  onDuplicate,
+  onLayer,
+}: Props) {
+  const [editing, setEditing] = useState(false);
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const textRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (editing) textRef.current?.focus();
+  }, [editing]);
+
+  useEffect(() => {
+    if (!menu) return;
+    const close = () => setMenu(null);
+    window.addEventListener("pointerdown", close);
+    return () => window.removeEventListener("pointerdown", close);
+  }, [menu]);
+
+  const startDrag = (e: React.PointerEvent) => {
+    if (editing) return;
+    e.stopPropagation();
+    onSelect();
+    if (e.button !== 0) return;
+    const sx = e.clientX;
+    const sy = e.clientY;
+    const ox = obj.x;
+    const oy = obj.y;
+    let moved = false;
+    const move = (ev: PointerEvent) => {
+      const dx = (ev.clientX - sx) / zoom;
+      const dy = (ev.clientY - sy) / zoom;
+      if (!moved && Math.hypot(dx, dy) < 1) return;
+      moved = true;
+      onChange({ x: ox + dx, y: oy + dy }, false);
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      if (moved) onChange({}, true);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+
+  const startResize = (e: React.PointerEvent, corner: string) => {
+    e.stopPropagation();
+    const sx = e.clientX;
+    const sy = e.clientY;
+    const { x, y, w, h } = obj;
+    const move = (ev: PointerEvent) => {
+      const dx = (ev.clientX - sx) / zoom;
+      const dy = (ev.clientY - sy) / zoom;
+      let nx = x;
+      let ny = y;
+      let nw = w;
+      let nh = h;
+      if (corner.includes("e")) nw = Math.max(12, w + dx);
+      if (corner.includes("s")) nh = Math.max(12, h + dy);
+      if (corner.includes("w")) {
+        nw = Math.max(12, w - dx);
+        nx = x + (w - nw);
+      }
+      if (corner.includes("n")) {
+        nh = Math.max(12, h - dy);
+        ny = y + (h - nh);
+      }
+      onChange({ x: nx, y: ny, w: nw, h: nh }, false);
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      onChange({}, true);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+
+  const z = zoom;
+  const style: React.CSSProperties = {
+    left: obj.x * z,
+    top: obj.y * z,
+    width: obj.w * z,
+    height: obj.h * z,
+    transform: `rotate(${obj.rotation}deg)`,
+    opacity: obj.opacity,
+  };
+
+  let content: React.ReactNode = null;
+  if (obj.type === "text") {
+    const textStyle: React.CSSProperties = {
+      fontFamily: obj.fontFamily,
+      fontSize: obj.fontSize * z,
+      fontWeight: obj.bold ? 700 : 400,
+      fontStyle: obj.italic ? "italic" : "normal",
+      textDecoration: [obj.underline && "underline", obj.strike && "line-through"]
+        .filter(Boolean)
+        .join(" "),
+      textAlign: obj.align,
+      color: obj.color,
+      background: obj.background ?? "transparent",
+      lineHeight: obj.lineHeight,
+      letterSpacing: obj.letterSpacing * z,
+      padding: 4 * z,
+    };
+    content = editing ? (
+      <textarea
+        ref={textRef}
+        value={obj.text}
+        aria-label="Edit text"
+        onChange={(e) => onChange({ text: e.target.value }, false)}
+        onBlur={() => {
+          setEditing(false);
+          onChange({}, true);
+        }}
+        className="h-full w-full resize-none border-0 bg-transparent outline-none"
+        style={textStyle}
+      />
+    ) : (
+      <div className="h-full w-full overflow-hidden whitespace-pre-wrap break-words" style={textStyle}>
+        {obj.text || "Type here…"}
+      </div>
+    );
+  } else if (obj.type === "image") {
+    content = (
+      <img
+        src={obj.dataUrl}
+        alt={obj.kind === "signature" ? "Signature" : "Inserted image"}
+        className="h-full w-full select-none object-fill"
+        draggable={false}
+      />
+    );
+  } else if (obj.type === "draw") {
+    content = (
+      <svg
+        viewBox={`0 0 ${obj.w} ${obj.h}`}
+        preserveAspectRatio="none"
+        className="h-full w-full overflow-visible"
+      >
+        <polyline
+          points={obj.points.map((p) => p.join(",")).join(" ")}
+          fill="none"
+          stroke={obj.stroke}
+          strokeWidth={obj.strokeWidth}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    );
+  } else if (obj.type === "stamp") {
+    content = (
+      <div
+        className="flex h-full w-full items-center justify-center rounded-sm font-bold tracking-widest"
+        style={{
+          border: `2px solid ${obj.color}`,
+          color: obj.color,
+          fontSize: Math.min(obj.h * 0.5, (obj.w * 1.55) / Math.max(obj.text.length, 1)) * z,
+          fontFamily: "Helvetica, Arial, sans-serif",
+        }}
+      >
+        {obj.text}
+      </div>
+    );
+  } else {
+    const sw = obj.strokeWidth;
+    content = (
+      <svg viewBox={`0 0 ${obj.w} ${obj.h}`} preserveAspectRatio="none" className="h-full w-full">
+        {(obj.type === "rect" || obj.type === "highlight") && (
+          <rect
+            x={sw / 2}
+            y={sw / 2}
+            width={Math.max(0, obj.w - sw)}
+            height={Math.max(0, obj.h - sw)}
+            fill={obj.fill ?? "none"}
+            stroke={sw > 0 ? obj.stroke : "none"}
+            strokeWidth={sw}
+          />
+        )}
+        {obj.type === "ellipse" && (
+          <ellipse
+            cx={obj.w / 2}
+            cy={obj.h / 2}
+            rx={Math.max(0, obj.w / 2 - sw / 2)}
+            ry={Math.max(0, obj.h / 2 - sw / 2)}
+            fill={obj.fill ?? "none"}
+            stroke={sw > 0 ? obj.stroke : "none"}
+            strokeWidth={sw}
+          />
+        )}
+        {(obj.type === "line" || obj.type === "arrow") && (
+          <>
+            <line
+              x1={0}
+              y1={obj.h}
+              x2={obj.w}
+              y2={0}
+              stroke={obj.stroke}
+              strokeWidth={sw}
+              strokeLinecap="round"
+            />
+            {obj.type === "arrow" &&
+              (() => {
+                const ang = Math.atan2(-obj.h, obj.w);
+                const head = 8 + sw * 2;
+                return [0.82, -0.82].map((d, i) => (
+                  <line
+                    key={i}
+                    x1={obj.w}
+                    y1={0}
+                    x2={obj.w + head * Math.cos(ang + d * Math.PI)}
+                    y2={0 - head * Math.sin(ang + d * Math.PI)}
+                    stroke={obj.stroke}
+                    strokeWidth={sw}
+                    strokeLinecap="round"
+                  />
+                ));
+              })()}
+          </>
+        )}
+      </svg>
+    );
+  }
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={`${obj.type} object`}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && obj.type === "text") setEditing(true);
+      }}
+      onPointerDown={startDrag}
+      onDoubleClick={() => obj.type === "text" && setEditing(true)}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        onSelect();
+        setMenu({ x: e.clientX, y: e.clientY });
+      }}
+      className={cn(
+        "absolute origin-center",
+        selected ? "ring-2 ring-brand" : "hover:ring-1 hover:ring-brand/50",
+        editing ? "cursor-text" : "cursor-move",
+        obj.type === "highlight" && "mix-blend-multiply",
+      )}
+      style={style}
+    >
+      {content}
+      {selected &&
+        HANDLES.map(([corner, cls]) => (
+          <span
+            key={corner}
+            onPointerDown={(e) => startResize(e, corner)}
+            className={cn(
+              "absolute size-2.5 rounded-full border border-background bg-brand",
+              cls,
+            )}
+          />
+        ))}
+      {menu && (
+        <div
+          className="fixed z-50 w-44 rounded-md border border-border bg-popover p-1 text-sm shadow-[var(--shadow-panel)]"
+          style={{ left: menu.x, top: menu.y }}
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          {[
+            { label: "Duplicate", fn: onDuplicate },
+            { label: "Bring forward", fn: () => onLayer("front") },
+            { label: "Send backward", fn: () => onLayer("back") },
+            { label: "Delete", fn: onDelete, danger: true },
+          ].map((item) => (
+            <button
+              key={item.label}
+              onClick={() => {
+                item.fn();
+                setMenu(null);
+              }}
+              className={cn(
+                "block w-full rounded px-2 py-1.5 text-left hover:bg-accent",
+                item.danger && "text-destructive",
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
