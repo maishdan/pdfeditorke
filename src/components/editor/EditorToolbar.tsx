@@ -142,7 +142,9 @@ export function EditorToolbar({ editor }: Props) {
               </a>
             </Button>
 
-            <img src="/pdf editor.png" alt="Logo" className="h-7 w-auto shrink-0 mx-1 hidden xs:block" />
+            <div className="bg-brand p-1.5 rounded-lg shadow-lg shadow-brand/20 mx-1 hidden xs:block">
+              <img src="/pdf editor.png" alt="Logo" className="h-5 w-auto shrink-0 brightness-0 invert" />
+            </div>
 
             {!isMobile && (
               <div className="flex flex-col overflow-hidden max-w-[120px] lg:max-w-none">

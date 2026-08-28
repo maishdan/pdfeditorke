@@ -123,6 +123,11 @@ export interface DocState {
     fontSize: number;
     color: string;
   };
+  updatedAt: number;
+  isStarred?: boolean;
+  isDeleted?: boolean;
+  isShared?: boolean;
+  shareId?: string;
 }
 
 export const FONTS = [

@@ -38,7 +38,7 @@ export function ObjectView({
 }: Props) {
   const [editing, setEditing] = useState(false);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
-  const [isAligned, setIsAligned] = useState(false);
+  const [alignment, setAlignment] = useState<{ x: boolean; y: boolean }>({ x: false, y: false });
   const textRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -70,31 +70,38 @@ export function ObjectView({
     let moved = false;
     const move = (ev: PointerEvent) => {
       const dx = (ev.clientX - sx) / zoom;
-      let dy = (ev.clientY - sy) / zoom;
+      const dy = (ev.clientY - sy) / zoom;
 
       if (!moved && Math.hypot(dx, dy) < 1) return;
       moved = true;
 
+      let nextX = ox + dx;
       let nextY = oy + dy;
-      let aligned = false;
+      let snapX = false;
+      let snapY = false;
       const SNAP_THRESHOLD = 5;
 
-      // Alignment check (Horizontal line = same Y)
+      // Alignment check (Horizontal & Vertical)
       for (const other of others) {
+        // Vertical snap (same X)
+        if (Math.abs(nextX - other.x) < SNAP_THRESHOLD) {
+          nextX = other.x;
+          snapX = true;
+        }
+        // Horizontal snap (same Y)
         if (Math.abs(nextY - other.y) < SNAP_THRESHOLD) {
           nextY = other.y;
-          aligned = true;
-          break;
+          snapY = true;
         }
       }
 
-      setIsAligned(aligned);
-      onChange({ x: ox + dx, y: nextY }, false);
+      setAlignment({ x: snapX, y: snapY });
+      onChange({ x: nextX, y: nextY }, false);
     };
     const up = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
-      setIsAligned(false);
+      setAlignment({ x: false, y: false });
       if (moved) onChange({}, true);
     };
     window.addEventListener("pointermove", move);
@@ -116,7 +123,8 @@ export function ObjectView({
       let nh = h;
 
       const SNAP_THRESHOLD = 5;
-      let aligned = false;
+      let snapX = false;
+      let snapY = false;
 
       if (corner.includes("e")) nw = Math.max(12, w + dx);
       if (corner.includes("s")) nh = Math.max(12, h + dy);
@@ -133,18 +141,18 @@ export function ObjectView({
           if (Math.abs(ny - other.y) < SNAP_THRESHOLD) {
             nh = nh + (ny - other.y);
             ny = other.y;
-            aligned = true;
+            snapY = true;
             break;
           }
         }
       }
-      setIsAligned(aligned);
+      setAlignment({ x: snapX, y: snapY });
       onChange({ x: nx, y: ny, w: nw, h: nh }, false);
     };
     const up = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
-      setIsAligned(false);
+      setAlignment({ x: false, y: false });
       onChange({}, true);
     };
     window.addEventListener("pointermove", move);
@@ -328,15 +336,18 @@ export function ObjectView({
       className={cn(
         "absolute origin-center transition-shadow",
         selected ? "ring-2 ring-brand" : "hover:ring-1 hover:ring-brand/50",
-        isAligned && "ring-2 ring-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.5)]",
+        (alignment.x || alignment.y) && "ring-2 ring-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.6)]",
         editing ? "cursor-text" : "cursor-move",
         obj.type === "highlight" && "mix-blend-multiply",
       )}
       style={style}
     >
       {content}
-      {isAligned && (
-        <div className="absolute left-[-2000px] right-[-2000px] top-0 h-[1px] bg-emerald-500 pointer-events-none z-[-1] opacity-50" />
+      {alignment.y && (
+        <div className="absolute left-[-2000px] right-[-2000px] top-0 h-[1.5px] bg-emerald-500 pointer-events-none z-[-1] opacity-60 shadow-[0_0_4px_white]" />
+      )}
+      {alignment.x && (
+        <div className="absolute top-[-2000px] bottom-[-2000px] left-0 w-[1.5px] bg-emerald-500 pointer-events-none z-[-1] opacity-60 shadow-[0_0_4px_white]" />
       )}
       {obj.locked && (
         <div className="absolute right-1 top-1 p-0.5 rounded-full bg-brand text-white shadow-sm pointer-events-none">

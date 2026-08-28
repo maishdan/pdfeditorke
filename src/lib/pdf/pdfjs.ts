@@ -33,13 +33,12 @@ export async function renderPageToCanvas(
     rotation: (page.rotate + rotationDelta) % 360,
   });
   const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+  if (!ctx) return null;
   canvas.width = Math.floor(viewport.width);
   canvas.height = Math.floor(viewport.height);
 
-  // Cancel any existing render tasks on this canvas if we were tracking them
-  // For now, we just ensure we await the current one.
-  return page.render({ canvas, canvasContext: ctx, viewport }).promise;
+  const renderTask = page.render({ canvas, canvasContext: ctx, viewport });
+  return renderTask;
 }
 
 export async function renderTextLayer(

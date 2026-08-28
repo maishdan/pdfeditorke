@@ -11,14 +11,31 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
+import { ToolId } from "@/lib/pdf/types";
 
 export const Route = createFileRoute("/editor/$documentId")({
+  validateSearch: (search: Record<string, unknown>): { tool?: ToolId; mode?: "edit" } => {
+    return {
+      tool: (search.tool as ToolId) || undefined,
+      mode: (search.mode as "edit") || undefined,
+    };
+  },
   component: EditorPage,
 });
 
 function EditorPage() {
+  const { tool, mode } = Route.useSearch();
   const editor = useEditor();
   const isMobile = useIsMobile();
+
+  useEffect(() => {
+    if (tool) {
+      editor.setSelectedTool(tool);
+    }
+    if (mode === "edit" && editor.activePageId && !editor.isEditMode) {
+      editor.makeEditable(editor.activePageId);
+    }
+  }, [tool, mode, editor.activePageId]);
   const [leftOpen, setLeftOpen] = useState(false);
   const [rightOpen, setRightOpen] = useState(false);
   const [desktopThumbnailsOpen, setDesktopThumbnailsOpen] = useState(true);

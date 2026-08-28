@@ -3,6 +3,7 @@ import type { DocState } from "./types";
 const DB_NAME = "daniwest-pdf-studio";
 const STORE = "files";
 const STATE_KEY = "dps.state.v1";
+const DOCS_INDEX_KEY = "dps.docs.index.v1";
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -56,6 +57,7 @@ export async function deleteFileBytes(id: string) {
 export function saveDocState(state: DocState) {
   try {
     localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    updateDocsIndex(state);
   } catch {
     /* quota */
   }
@@ -72,4 +74,41 @@ export function loadDocState(): DocState | null {
 
 export function clearDocState() {
   localStorage.removeItem(STATE_KEY);
+}
+
+function updateDocsIndex(doc: DocState) {
+  const docs = getAllDocs();
+  const idx = docs.findIndex((d) => d.id === doc.id);
+  if (idx >= 0) docs[idx] = doc;
+  else docs.push(doc);
+  localStorage.setItem(DOCS_INDEX_KEY, JSON.stringify(docs));
+}
+
+export function getAllDocs(): DocState[] {
+  try {
+    const raw = localStorage.getItem(DOCS_INDEX_KEY);
+    return raw ? (JSON.parse(raw) as DocState[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function deleteDocPermanently(id: string) {
+  const docs = getAllDocs().filter((d) => d.id !== id);
+  localStorage.setItem(DOCS_INDEX_KEY, JSON.stringify(docs));
+  deleteFileBytes(id);
+}
+
+export function updateDocMetadata(id: string, patch: Partial<DocState>) {
+  const docs = getAllDocs();
+  const idx = docs.findIndex((d) => d.id === id);
+  if (idx >= 0) {
+    docs[idx] = { ...docs[idx]!, ...patch, updatedAt: Date.now() };
+    localStorage.setItem(DOCS_INDEX_KEY, JSON.stringify(docs));
+    // If it's the current active doc, update it too
+    const active = loadDocState();
+    if (active && active.id === id) {
+      saveDocState(docs[idx]!);
+    }
+  }
 }

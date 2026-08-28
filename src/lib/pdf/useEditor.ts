@@ -8,6 +8,9 @@ import {
   loadFileBytes,
   saveDocState,
   saveFileBytes,
+  getAllDocs,
+  deleteDocPermanently,
+  updateDocMetadata,
 } from "./storage";
 import { toast } from "sonner";
 import { uid, type DocState, type EditorObj, type PageState, type Rotation, type ToolId } from "./types";
@@ -41,15 +44,22 @@ export function useEditor() {
     italic: false,
   });
 
+  const [allDocs, setAllDocs] = useState<DocState[]>([]);
+
   const past = useRef<Snapshot[]>([]);
   const future = useRef<Snapshot[]>([]);
   const [histVersion, setHistVersion] = useState(0);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const refreshDocs = useCallback(() => {
+    setAllDocs(getAllDocs());
+  }, []);
+
   /* ---------------- restore previous session ---------------- */
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      refreshDocs();
       const saved = loadDocState();
       if (!saved) {
         setRestoring(false);
@@ -78,7 +88,7 @@ export function useEditor() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refreshDocs]);
 
   /* ---------------- autosave ---------------- */
   const scheduleSave = useCallback((next: DocState) => {
@@ -87,8 +97,9 @@ export function useEditor() {
     saveTimer.current = setTimeout(() => {
       saveDocState(next);
       setStatus("saved");
+      refreshDocs();
     }, 600);
-  }, []);
+  }, [refreshDocs]);
 
   const commit = useCallback(
     (updater: (d: DocState) => DocState, recordHistory = true) => {
@@ -162,6 +173,7 @@ export function useEditor() {
         meta: { title: file.name.replace(/\.pdf$/i, ""), author: "", subject: "", keywords: "" },
         header: { text: "PDF Editor Kenya", show: true, fontSize: 10, color: "#94a3b8" },
         footer: { text: "© 2026 Online World Kenya • 0701460110", show: true, fontSize: 10, color: "#94a3b8" },
+        updatedAt: Date.now(),
       };
       past.current = [];
       future.current = [];
@@ -470,6 +482,42 @@ export function useEditor() {
     }
   }, [pdf, doc, commit]);
 
+  const toggleStar = useCallback((id: string) => {
+    const target = allDocs.find(d => d.id === id);
+    if (target) {
+      updateDocMetadata(id, { isStarred: !target.isStarred });
+      refreshDocs();
+    }
+  }, [allDocs, refreshDocs]);
+
+  const moveToTrash = useCallback((id: string) => {
+    updateDocMetadata(id, { isDeleted: true });
+    if (doc?.id === id) closeDoc();
+    refreshDocs();
+    toast.success("Moved to trash");
+  }, [doc, closeDoc, refreshDocs]);
+
+  const restoreFromTrash = useCallback((id: string) => {
+    updateDocMetadata(id, { isDeleted: false });
+    refreshDocs();
+    toast.success("Document restored");
+  }, [refreshDocs]);
+
+  const deleteForever = useCallback((id: string) => {
+    deleteDocPermanently(id);
+    refreshDocs();
+    toast.success("Document permanently deleted");
+  }, [refreshDocs]);
+
+  const shareDoc = useCallback((id: string) => {
+    const shareId = uid();
+    updateDocMetadata(id, { isShared: true, shareId });
+    refreshDocs();
+    const url = `${window.location.origin}/share/${shareId}`;
+    navigator.clipboard.writeText(url);
+    toast.success("Share link copied to clipboard!");
+  }, [refreshDocs]);
+
   return {
     doc,
     pdf,
@@ -518,6 +566,13 @@ export function useEditor() {
     canUndo: past.current.length > 0,
     canRedo: future.current.length > 0,
     histVersion,
+    allDocs,
+    toggleStar,
+    moveToTrash,
+    restoreFromTrash,
+    deleteForever,
+    shareDoc,
+    refreshDocs,
   };
 }
 

@@ -87,6 +87,9 @@ function Thumbnail({
   useEffect(() => {
     if (!editor.pdf || !canvasRef.current || !page) return;
 
+    let cancelled = false;
+    let activeRenderTask: any = null;
+
     // Pages in pdfjs are 1-indexed, but src might be null for blank pages
     if (page.src === null) {
       const ctx = canvasRef.current.getContext("2d");
@@ -99,13 +102,38 @@ function Thumbnail({
       return;
     }
 
-    renderPageToCanvas(
-      editor.pdf,
-      page.src + 1,
-      canvasRef.current,
-      0.2, // low scale for thumbnail
-      page.rotation
-    );
+    const render = async () => {
+      try {
+        const task = await renderPageToCanvas(
+          editor.pdf!,
+          page.src! + 1,
+          canvasRef.current!,
+          0.2, // low scale for thumbnail
+          page.rotation
+        );
+
+        if (cancelled) {
+          task?.cancel();
+          return;
+        }
+
+        activeRenderTask = task;
+        await task?.promise;
+      } catch (err: any) {
+        if (err.name !== "RenderingCancelledException") {
+          console.error("PDF render error:", err);
+        }
+      }
+    };
+
+    render();
+
+    return () => {
+      cancelled = true;
+      if (activeRenderTask) {
+        activeRenderTask.cancel();
+      }
+    };
   }, [editor.pdf, page, page?.rotation]);
 
   return (

@@ -1,6 +1,6 @@
 import { EditorApi } from "@/lib/pdf/useEditor";
 import { useEffect, useRef, useState } from "react";
-import { renderPageToCanvas, renderTextLayer } from "@/lib/pdf/pdfjs";
+import { renderTextLayer } from "@/lib/pdf/pdfjs";
 import { ObjectView } from "./ObjectView";
 import { STAMPS, uid, type EditorObj, type ToolId } from "@/lib/pdf/types";
 import { cn } from "@/lib/utils";
