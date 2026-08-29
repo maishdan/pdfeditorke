@@ -6,20 +6,23 @@ import { STAMPS, uid, type EditorObj, type ToolId } from "@/lib/pdf/types";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Sparkles, Brain, Wand2, Info, Plus, Loader2, X } from "lucide-react";
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+  ContextMenuSeparator,
+} from "@/components/ui/context-menu";
+import { Sparkles, Brain, Wand2, Info, Plus, Loader2, X, FileEdit, Trash2, Eraser } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 interface Props {
   editor: EditorApi;
   pageId: string;
+  onAiCommand?: (text: string) => void;
 }
 
-export function PdfCanvas({ editor, pageId }: Props) {
+export function PdfCanvas({ editor, pageId, onAiCommand }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const textLayerRef = useRef<HTMLDivElement>(null);
@@ -99,7 +102,7 @@ export function PdfCanvas({ editor, pageId }: Props) {
         zoom,
         activePage.rotation
       ).catch(err => {
-        if (err.name === 'RenderingCancelledException') return;
+        if (err.name === 'RenderingCancelledException' || err.message?.includes('cancelled')) return;
         console.error("Text layer render failed:", err);
       });
     }
@@ -557,134 +560,190 @@ export function PdfCanvas({ editor, pageId }: Props) {
   const dh = isRotated ? activePage.pw : activePage.ph;
 
   return (
-    <div
-      ref={containerRef}
-      className={cn(
-        "relative bg-white shadow-page transition-shadow mb-20",
-        editor.selectedTool !== "select" && "cursor-crosshair"
-      )}
-      style={{
-        width: dw * zoom,
-        height: dh * zoom,
-      }}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerLeave={handlePointerUp}
-    >
-      <canvas
-        ref={canvasRef}
-        className="pointer-events-none absolute inset-0"
-      />
-
-      <div
-        ref={textLayerRef}
-        className={cn(
-          "textLayer",
-          editor.selectedTool === "fontPicker" ? "pointer-events-auto" : "pointer-events-none"
-        )}
-      />
-
-      {/* Header overlay */}
-      {editor.doc?.header?.show && (
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
         <div
-          className="absolute top-0 left-0 right-0 flex items-center justify-center p-2 text-center pointer-events-none z-10"
+          ref={containerRef}
+          className={cn(
+            "relative bg-white shadow-page transition-shadow mb-20",
+            editor.selectedTool !== "select" && "cursor-crosshair"
+          )}
           style={{
-            fontSize: (editor.doc.header.fontSize || 10) * zoom,
-            color: editor.doc.header.color,
+            width: dw * zoom,
+            height: dh * zoom,
           }}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerLeave={handlePointerUp}
         >
-          {editor.doc.header.text}
-        </div>
-      )}
+          <canvas
+            ref={canvasRef}
+            className="pointer-events-none absolute inset-0"
+          />
 
-      {/* Footer overlay */}
-      {editor.doc?.footer?.show && (
-        <div
-          className="absolute bottom-0 left-0 right-0 flex items-center justify-center p-2 text-center pointer-events-none z-10"
-          style={{
-            fontSize: (editor.doc.footer.fontSize || 10) * zoom,
-            color: editor.doc.footer.color,
-          }}
-        >
-          {editor.doc.footer.text}
-        </div>
-      )}
+          <div
+            ref={textLayerRef}
+            className={cn(
+              "textLayer",
+              editor.selectedTool === "fontPicker" ? "pointer-events-auto" : "pointer-events-none"
+            )}
+          />
 
-      <div className="absolute inset-0 overflow-hidden z-20 pointer-events-none">
-        <div className="absolute inset-0 pointer-events-auto">
-          {pageObjects.map((obj) => (
-            <ObjectView
-              key={obj.id}
-              obj={obj}
-              zoom={zoom}
-              tool={editor.selectedTool}
-              others={pageObjects.filter(o => o.id !== obj.id)}
-              selected={editor.selectedId === obj.id}
-              onSelect={() => editor.setSelectedId(obj.id)}
-              onChange={(patch, record) => editor.updateObject(obj.id, patch, record)}
-              onDelete={() => editor.deleteObject(obj.id)}
-              onDuplicate={() => editor.duplicateObject(obj.id)}
-              onLayer={(dir) => editor.reorderObject(obj.id, dir)}
-              onLock={(locked) => editor.updateObject(obj.id, { locked })}
-            />
-          ))}
-        </div>
-      </div>
-
-      {aiPopup && (
-        <div
-          className="fixed z-[100] animate-in fade-in zoom-in duration-200"
-          style={{ left: aiPopup.x, top: aiPopup.y }}
-        >
-          <div className="w-80 overflow-hidden rounded-xl border border-brand/20 bg-white shadow-2xl">
-            <div className="bg-brand/5 p-3 flex items-center justify-between border-b border-brand/10">
-              <div className="flex items-center gap-2 text-brand font-bold text-sm">
-                <Sparkles className="h-4 w-4 fill-brand/20" />
-                Ask AI Assistant
-              </div>
-              <button onClick={() => setAiPopup(null)} className="text-muted-foreground hover:text-foreground">
-                <Plus className="h-4 w-4 rotate-45" />
-              </button>
+          {/* Header overlay */}
+          {editor.doc?.header?.show && (
+            <div
+              className="absolute top-0 left-0 right-0 flex items-center justify-center p-2 text-center pointer-events-none z-10"
+              style={{
+                fontSize: (editor.doc.header.fontSize || 10) * zoom,
+                color: editor.doc.header.color,
+              }}
+            >
+              {editor.doc.header.text}
             </div>
-            <div className="p-4 space-y-3">
-              <div className="text-[11px] text-muted-foreground bg-muted/30 p-2 rounded border italic min-h-[40px] flex items-center">
-                {aiPopup.loading ? (
-                  <div className="flex items-center gap-2">
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                    Processing selection...
-                  </div>
-                ) : aiPopup.text}
-              </div>
-              {!aiPopup.loading && (
-                <>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button variant="outline" size="sm" className="text-[10px] h-8 gap-1" onClick={() => {
-                      toast.success("AI: Analyzing font properties...");
-                      setAiPopup(null);
-                      editor.setSelectedTool("fontPicker");
-                    }}>
-                      <Info className="h-3 w-3" /> Detect Font
-                    </Button>
-                    <Button variant="outline" size="sm" className="text-[10px] h-8 gap-1" onClick={() => {
-                      toast.info("AI: Rephrasing text...");
-                      setAiPopup(null);
-                    }}>
-                      <Wand2 className="h-3 w-3" /> Rephrase
-                    </Button>
-                  </div>
-                  <div className="relative">
-                    <Input placeholder="Ask anything about this selection..." className="text-xs h-9 pr-8" />
-                    <Button size="icon" variant="ghost" className="absolute right-0 top-0 h-9 w-8 text-brand">
-                      <Brain className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </>
-              )}
+          )}
+
+          {/* Footer overlay */}
+          {editor.doc?.footer?.show && (
+            <div
+              className="absolute bottom-0 left-0 right-0 flex items-center justify-center p-2 text-center pointer-events-none z-10"
+              style={{
+                fontSize: (editor.doc.footer.fontSize || 10) * zoom,
+                color: editor.doc.footer.color,
+              }}
+            >
+              {editor.doc.footer.text}
+            </div>
+          )}
+
+          <div className="absolute inset-0 overflow-hidden z-20 pointer-events-none">
+            <div className="absolute inset-0 pointer-events-auto">
+              {pageObjects.map((obj) => (
+                <ObjectView
+                  key={obj.id}
+                  obj={obj}
+                  zoom={zoom}
+                  tool={editor.selectedTool}
+                  others={pageObjects.filter(o => o.id !== obj.id)}
+                  selected={editor.selectedId === obj.id}
+                  onSelect={() => editor.setSelectedId(obj.id)}
+                  onChange={(patch, record) => editor.updateObject(obj.id, patch, record)}
+                  onDelete={() => editor.deleteObject(obj.id)}
+                  onDuplicate={() => editor.duplicateObject(obj.id)}
+                  onLayer={(dir) => editor.reorderObject(obj.id, dir)}
+                  onLock={(locked) => editor.updateObject(obj.id, { locked })}
+                />
+              ))}
             </div>
           </div>
+
+          {aiPopup && (
+            <div
+              className="fixed z-[100] animate-in fade-in zoom-in duration-200"
+              style={{ left: aiPopup.x, top: aiPopup.y }}
+            >
+              <div className="w-80 overflow-hidden rounded-xl border border-brand/20 bg-white shadow-2xl">
+                <div className="bg-brand/5 p-3 flex items-center justify-between border-b border-brand/10">
+                  <div className="flex items-center gap-2 text-brand font-bold text-sm">
+                    <Sparkles className="h-4 w-4 fill-brand/20" />
+                    Ask AI Assistant
+                  </div>
+                  <button onClick={() => setAiPopup(null)} className="text-muted-foreground hover:text-foreground">
+                    <Plus className="h-4 w-4 rotate-45" />
+                  </button>
+                </div>
+                <div className="p-4 space-y-3">
+                  <div className="text-[11px] text-muted-foreground bg-muted/30 p-2 rounded border italic min-h-[40px] flex items-center">
+                    {aiPopup.loading ? (
+                      <div className="flex items-center gap-2">
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                        Processing selection...
+                      </div>
+                    ) : aiPopup.text}
+                  </div>
+                  {!aiPopup.loading && (
+                    <>
+                      <div className="grid grid-cols-2 gap-2">
+                        <Button variant="outline" size="sm" className="text-[10px] h-8 gap-1" onClick={() => {
+                          toast.success("AI: Analyzing font properties...");
+                          setAiPopup(null);
+                          editor.setSelectedTool("fontPicker");
+                        }}>
+                          <span className="flex items-center gap-1"><Info className="h-3 w-3" /> Detect Font</span>
+                        </Button>
+                        <Button variant="outline" size="sm" className="text-[10px] h-8 gap-1" onClick={() => {
+                          toast.info("AI: Rephrasing text...");
+                          setAiPopup(null);
+                        }}>
+                          <span className="flex items-center gap-1"><Wand2 className="h-3 w-3" /> Rephrase</span>
+                        </Button>
+                      </div>
+                      <div className="relative">
+                        <Input placeholder="Ask anything about this selection..." className="text-xs h-9 pr-8" />
+                        <Button size="icon" variant="ghost" className="absolute right-0 top-0 h-9 w-8 text-brand">
+                          <Brain className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
-      )}
-    </div>
+      </ContextMenuTrigger>
+      <ContextMenuContent className="w-56">
+        <ContextMenuItem onClick={() => {
+          const selection = window.getSelection()?.toString();
+          if (selection && onAiCommand) {
+             onAiCommand(selection);
+             toast.success("AI: Analyzing highlighted text...");
+          } else if (selection) {
+             toast.info("AI Agent initialized with selection.");
+          } else {
+             toast.info("Tip: Highlight text first to use AI Agent on specific content.");
+          }
+        }}>
+          <Sparkles className="mr-2 h-4 w-4 text-brand" />
+          <span>Use AI Agent</span>
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem onClick={() => {
+          if (editor.selectedId) {
+            editor.setSelectedTool("text");
+          } else {
+            editor.setSelectedTool("text");
+            toast.info("Click anywhere to add text or edit existing layers.");
+          }
+        }}>
+          <FileEdit className="mr-2 h-4 w-4" />
+          <span>Edit Document</span>
+        </ContextMenuItem>
+        <ContextMenuItem onClick={() => {
+          if (editor.selectedId) {
+            editor.deleteObject(editor.selectedId);
+          } else {
+            toast.error("Please select an object first to delete it.");
+          }
+        }}>
+          <Trash2 className="mr-2 h-4 w-4 text-destructive" />
+          <span>Delete Selected</span>
+        </ContextMenuItem>
+        <ContextMenuItem onClick={() => {
+          editor.setSelectedTool("whiteout");
+          toast.info("Whiteout tool active. Click/Drag to erase content.");
+        }}>
+          <Eraser className="mr-2 h-4 w-4" />
+          <span>Erase / Whiteout</span>
+        </ContextMenuItem>
+        <ContextMenuItem onClick={() => {
+          editor.setSelectedTool("highlight");
+          toast.info("Highlight tool active. Click/Drag to mark text.");
+        }}>
+          <Plus className="mr-2 h-4 w-4 text-yellow-500" />
+          <span>Highlight Selection</span>
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }

@@ -35,6 +35,7 @@ import {
   QrCode,
   Sparkles,
   Maximize2,
+  Home,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -130,15 +131,15 @@ export function EditorToolbar({ editor }: Props) {
   const activeTool = TOOLS.find(t => t.id === selectedTool) || TOOLS[0]!;
 
   return (
-    <TooltipProvider>
+    <>
       <header className="flex h-14 w-full border-b bg-chrome text-chrome-foreground shadow-sm shrink-0 overflow-hidden">
-        <div className="flex w-full h-14 items-center justify-between px-2 md:px-4">
+      <div className="flex w-full h-14 items-center justify-between px-2 md:px-4">
 
           {/* LEFT SECTION: Logo & Back */}
           <div className="flex items-center gap-1 shrink-0 overflow-hidden">
             <Button variant="ghost" size="icon" className="text-chrome-muted hover:text-white shrink-0 h-9 w-9" asChild>
               <a href="/">
-                <ChevronLeft className="h-5 w-5" />
+                <Home className="h-4 w-4" />
               </a>
             </Button>
 
@@ -364,6 +365,6 @@ export function EditorToolbar({ editor }: Props) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </TooltipProvider>
+    </>
   );
 }

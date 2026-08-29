@@ -55,6 +55,7 @@ export async function deleteFileBytes(id: string) {
 }
 
 export function saveDocState(state: DocState) {
+  if (typeof window === "undefined") return;
   try {
     localStorage.setItem(STATE_KEY, JSON.stringify(state));
     updateDocsIndex(state);
@@ -64,6 +65,7 @@ export function saveDocState(state: DocState) {
 }
 
 export function loadDocState(): DocState | null {
+  if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(STATE_KEY);
     return raw ? (JSON.parse(raw) as DocState) : null;
@@ -73,6 +75,7 @@ export function loadDocState(): DocState | null {
 }
 
 export function clearDocState() {
+  if (typeof window === "undefined") return;
   localStorage.removeItem(STATE_KEY);
 }
 
@@ -85,6 +88,7 @@ function updateDocsIndex(doc: DocState) {
 }
 
 export function getAllDocs(): DocState[] {
+  if (typeof window === "undefined") return [];
   try {
     const raw = localStorage.getItem(DOCS_INDEX_KEY);
     return raw ? (JSON.parse(raw) as DocState[]) : [];
@@ -94,12 +98,14 @@ export function getAllDocs(): DocState[] {
 }
 
 export function deleteDocPermanently(id: string) {
+  if (typeof window === "undefined") return;
   const docs = getAllDocs().filter((d) => d.id !== id);
   localStorage.setItem(DOCS_INDEX_KEY, JSON.stringify(docs));
   deleteFileBytes(id);
 }
 
 export function updateDocMetadata(id: string, patch: Partial<DocState>) {
+  if (typeof window === "undefined") return;
   const docs = getAllDocs();
   const idx = docs.findIndex((d) => d.id === id);
   if (idx >= 0) {

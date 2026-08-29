@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ImageEditorRouteImport } from './routes/image-editor'
 import { Route as EditorDocumentIdRouteImport } from './routes/editor.$documentId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImageEditorRoute = ImageEditorRouteImport.update({
+  id: '/image-editor',
+  path: '/image-editor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EditorDocumentIdRoute = EditorDocumentIdRouteImport.update({
@@ -25,27 +31,31 @@ const EditorDocumentIdRoute = EditorDocumentIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/image-editor': typeof ImageEditorRoute
   '/editor/$documentId': typeof EditorDocumentIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/image-editor': typeof ImageEditorRoute
   '/editor/$documentId': typeof EditorDocumentIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/image-editor': typeof ImageEditorRoute
   '/editor/$documentId': typeof EditorDocumentIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/editor/$documentId'
+  fullPaths: '/' | '/image-editor' | '/editor/$documentId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/editor/$documentId'
-  id: '__root__' | '/' | '/editor/$documentId'
+  to: '/' | '/image-editor' | '/editor/$documentId'
+  id: '__root__' | '/' | '/image-editor' | '/editor/$documentId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ImageEditorRoute: typeof ImageEditorRoute
   EditorDocumentIdRoute: typeof EditorDocumentIdRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/image-editor': {
+      id: '/image-editor'
+      path: '/image-editor'
+      fullPath: '/image-editor'
+      preLoaderRoute: typeof ImageEditorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/editor/$documentId': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ImageEditorRoute: ImageEditorRoute,
   EditorDocumentIdRoute: EditorDocumentIdRoute,
 }
 export const routeTree = rootRouteImport

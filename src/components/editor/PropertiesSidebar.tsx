@@ -148,15 +148,39 @@ export function PropertiesSidebar({ editor, onClose }: Props) {
                 <Maximize2 className="h-4 w-4" />
                 Page Layout
               </Label>
-              <div className="grid grid-cols-2 gap-4 pt-2">
+
+              <div className="space-y-2">
+                <Label className="text-[10px]">Page Preset</Label>
+                <Select
+                  onValueChange={(v) => {
+                    if (!editor.activePageId) return;
+                    const [w, h] = v.split("x").map(Number);
+                    if (w && h) editor.setPageSize(editor.activePageId, w, h);
+                  }}
+                >
+                  <SelectTrigger className="h-8 text-xs">
+                    <SelectValue placeholder="Choose Size" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="595x841">A4 (Standard)</SelectItem>
+                    <SelectItem value="612x792">Letter</SelectItem>
+                    <SelectItem value="612x1008">Legal</SelectItem>
+                    <SelectItem value="420x595">A5</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 pt-1">
                 <div className="space-y-2">
                   <Label className="text-[10px]">Width (pt)</Label>
                   <Input
                     type="number"
+                    className="h-8 text-xs"
                     value={Math.round(editor.doc?.pages.find(p => p.id === editor.activePageId)?.pw || 0)}
                     onChange={(e) => {
-                      if (editor.activePageId) {
-                        editor.cropPage(editor.activePageId, { top: 0, right: 0, bottom: 0, left: 0 }); // Placeholder for size change
+                      const page = editor.doc?.pages.find(p => p.id === editor.activePageId);
+                      if (editor.activePageId && page) {
+                        editor.setPageSize(editor.activePageId, Number(e.target.value), page.ph);
                       }
                     }}
                   />
@@ -165,8 +189,14 @@ export function PropertiesSidebar({ editor, onClose }: Props) {
                   <Label className="text-[10px]">Height (pt)</Label>
                   <Input
                     type="number"
+                    className="h-8 text-xs"
                     value={Math.round(editor.doc?.pages.find(p => p.id === editor.activePageId)?.ph || 0)}
-                    onChange={(e) => {}}
+                    onChange={(e) => {
+                      const page = editor.doc?.pages.find(p => p.id === editor.activePageId);
+                      if (editor.activePageId && page) {
+                        editor.setPageSize(editor.activePageId, page.pw, Number(e.target.value));
+                      }
+                    }}
                   />
                 </div>
               </div>
@@ -176,7 +206,7 @@ export function PropertiesSidebar({ editor, onClose }: Props) {
                 </Button>
                 <Button variant="outline" size="sm" className="text-xs" onClick={() => {
                   const winWidth = window.innerWidth - 400; // rough sidebar width
-                  const pageWidth = editor.doc?.pages[0]?.pw || 595;
+                  const pageWidth = editor.doc?.pages.find(p => p.id === editor.activePageId)?.pw || 595;
                   editor.setZoom(winWidth / pageWidth);
                 }}>
                   Fit to Workspace

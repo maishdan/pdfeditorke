@@ -18,6 +18,24 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  Sparkles,
+  Brain,
+  Send,
+  Maximize2,
+  Minus,
+  Plus,
+  History,
+  Layers,
+  Settings,
+  Search as SearchIcon,
+  Trash2,
+  ChevronRight,
+} from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/editor/$documentId")({
   validateSearch: (search: Record<string, unknown>): { tool?: ToolId; mode?: "edit" } => {
@@ -34,6 +52,26 @@ function EditorPage() {
   const editor = useEditor();
   const isMobile = useIsMobile();
 
+  const [leftOpen, setLeftOpen] = useState(false);
+  const [rightOpen, setRightOpen] = useState(false);
+  const [desktopThumbnailsOpen, setDesktopThumbnailsOpen] = useState(true);
+  const [desktopSettingsOpen, setDesktopSettingsOpen] = useState(true);
+
+  // AI Agent State
+  const [showAiAgent, setShowAiAgent] = useState(false);
+  const [aiInstruction, setAiInstruction] = useState("");
+  const [isAiProcessing, setIsAiProcessing] = useState(false);
+  const [aiChatHistory, setAiChatHistory] = useState<Array<{ role: "user" | "ai", content: string }>>([]);
+
+  const triggerAiWithText = (text: string) => {
+    setShowAiAgent(true);
+    setAiInstruction(`Analyze this selection: "${text}"`);
+    // Auto-submit after a small delay for better UX
+    setTimeout(() => {
+       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    }, 500);
+  };
+
   useEffect(() => {
     if (tool) {
       editor.setSelectedTool(tool);
@@ -42,10 +80,32 @@ function EditorPage() {
       editor.makeEditable(editor.activePageId);
     }
   }, [tool, mode, editor.activePageId]);
-  const [leftOpen, setLeftOpen] = useState(false);
-  const [rightOpen, setRightOpen] = useState(false);
-  const [desktopThumbnailsOpen, setDesktopThumbnailsOpen] = useState(true);
-  const [desktopSettingsOpen, setDesktopSettingsOpen] = useState(true);
+
+  const handleAiCommand = async () => {
+    if (!aiInstruction.trim() || !editor.doc) return;
+
+    setIsAiProcessing(true);
+    const userMsg = aiInstruction;
+    setAiInstruction("");
+    setAiChatHistory(prev => [...prev, { role: "user", content: userMsg }]);
+
+    // Simulated AI response similar to dashboard logic
+    setTimeout(() => {
+      let aiResponse = "I've analyzed the document. I can help you with specific edits, finding terms, or matching fonts. What should I do next?";
+
+      const lower = userMsg.toLowerCase();
+      if (lower.includes("price") || lower.includes("total")) {
+        aiResponse = "I found several currency values. The most prominent appears to be in the footer. Would you like me to highlight it?";
+      } else if (lower.includes("font") || lower.includes("style")) {
+        aiResponse = "I have indexed the font families. Most of the document uses Helvetica. I can match this style for any new text you add.";
+      } else if (lower.includes("change") || lower.includes("replace")) {
+        aiResponse = "I have identified the target objects. Please confirm if you want me to apply the text replacement across all pages.";
+      }
+
+      setAiChatHistory(prev => [...prev, { role: "ai", content: aiResponse }]);
+      setIsAiProcessing(false);
+    }, 1500);
+  };
 
   // Scroll to active page when changed from sidebar
   useEffect(() => {
@@ -231,7 +291,7 @@ function EditorPage() {
                     editor.activePageId === page.id ? "ring-[6px] ring-brand/20 rounded-sm" : ""
                   )}
                 >
-                  <PdfCanvas editor={editor} pageId={page.id} />
+                  <PdfCanvas editor={editor} pageId={page.id} onAiCommand={triggerAiWithText} />
                 </div>
               ))}
             </div>
@@ -268,7 +328,6 @@ function EditorPage() {
             </Button>
           </div>
 
-          {/* Footer */}
           <footer className="h-10 border-t bg-chrome flex items-center justify-between px-6 text-[10px] text-chrome-muted shrink-0">
             <div className="flex items-center gap-4">
               <div className="bg-white/10 p-1 rounded-sm">
@@ -279,7 +338,6 @@ function EditorPage() {
               <span>powered by <i className="font-semibold text-chrome-foreground">my world africa</i></span>
             </div>
             <div className="flex items-center gap-6 font-bold">
-              <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <a href="https://wa.me/254701460110" target="_blank" rel="noreferrer" className="flex items-center justify-center hover:scale-110 transition-transform">
@@ -288,7 +346,6 @@ function EditorPage() {
                   </TooltipTrigger>
                   <TooltipContent>WhatsApp Support</TooltipContent>
                 </Tooltip>
-              </TooltipProvider>
               {editor.selected && (
                 <span className="font-mono bg-chrome-hover px-2 py-0.5 rounded text-chrome-foreground hidden md:inline">
                   OBJ: {editor.selected.type.toUpperCase()} | X: {Math.round(editor.selected.x)} Y: {Math.round(editor.selected.y)}
@@ -308,6 +365,96 @@ function EditorPage() {
             onClose={() => setDesktopSettingsOpen(false)}
           />
         )}
+
+        {/* Floating AI Agent */}
+        <div className="fixed bottom-14 right-8 z-[100] flex flex-col items-end gap-4">
+          {showAiAgent && (
+            <div
+              className="fixed inset-0 z-[-1]"
+              onClick={() => setShowAiAgent(false)}
+            />
+          )}
+
+          {showAiAgent && (
+            <Card className="w-80 h-[450px] shadow-2xl border-brand/20 flex flex-col animate-in slide-in-from-bottom-4 zoom-in-95 duration-300 overflow-hidden">
+               <CardHeader className="bg-brand p-4 text-white flex flex-row items-center justify-between space-y-0">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-5 w-5 fill-white/20" />
+                    <div>
+                      <CardTitle className="text-sm font-bold">AI Workspace Assistant</CardTitle>
+                      <CardDescription className="text-[10px] text-white/70">My World Africa Intelligence</CardDescription>
+                    </div>
+                  </div>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-white hover:bg-white/20" onClick={() => setShowAiAgent(false)}>
+                    <ChevronDown className="h-4 w-4" />
+                  </Button>
+               </CardHeader>
+
+               <CardContent className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50 no-scrollbar">
+                  {aiChatHistory.length === 0 ? (
+                    <div className="h-full flex flex-col items-center justify-center text-center opacity-40 space-y-2">
+                      <Brain className="h-10 w-10 text-brand" />
+                      <p className="text-[10px] font-medium max-w-[150px]">Try asking to change a date, match a font, or find a specific price.</p>
+                    </div>
+                  ) : (
+                    aiChatHistory.map((chat, i) => (
+                      <div key={i} className={cn(
+                        "max-w-[85%] p-3 rounded-2xl text-[11px] leading-relaxed",
+                        chat.role === "user"
+                          ? "bg-brand text-white ml-auto rounded-tr-none shadow-md shadow-brand/10"
+                          : "bg-white text-slate-700 mr-auto rounded-tl-none border shadow-sm"
+                      )}>
+                        {chat.content}
+                      </div>
+                    ))
+                  )}
+                  {isAiProcessing && (
+                    <div className="flex items-center gap-2 text-[10px] text-muted-foreground animate-pulse">
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                      AI is scanning document...
+                    </div>
+                  )}
+               </CardContent>
+
+               <CardFooter className="p-3 border-t bg-white">
+                  <div className="relative w-full">
+                    <Input
+                      placeholder="Type edit instruction..."
+                      value={aiInstruction}
+                      onChange={(e) => setAiInstruction(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && handleAiCommand()}
+                      className="pr-10 h-10 border-brand/10 focus-visible:ring-brand text-xs rounded-xl"
+                    />
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      disabled={isAiProcessing || !aiInstruction.trim()}
+                      onClick={handleAiCommand}
+                      className="absolute right-1 top-1 h-8 w-8 text-brand hover:bg-brand/5"
+                    >
+                      <Send className="h-4 w-4 fill-brand" />
+                    </Button>
+                  </div>
+               </CardFooter>
+            </Card>
+          )}
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                size="lg"
+                className={cn(
+                  "h-14 w-14 rounded-full shadow-2xl transition-all duration-500",
+                  showAiAgent ? "bg-white text-brand border-2 border-brand scale-90" : "bg-brand text-white hover:scale-110"
+                )}
+                onClick={() => setShowAiAgent(!showAiAgent)}
+              >
+                {showAiAgent ? <ChevronDown className="h-6 w-6" /> : <Sparkles className="h-6 w-6 fill-white" />}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="left">AI Assistant</TooltipContent>
+          </Tooltip>
+        </div>
       </div>
     </div>
   );

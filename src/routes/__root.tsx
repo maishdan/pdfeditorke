@@ -73,16 +73,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" },
-      { title: "PDF Editor Kenya - Edit PDF for Free Online" },
-      { name: "description", content: "Professional PDF editor by My World Africa. Edit, sign, and organize your documents 100% for free. No registration required. High-quality PDF editing tools including text edit, AI font matching, and redaction." },
+      { title: "PDF Editor Kenya - Professional AI PDF Workspace by My World Africa" },
+      { name: "description", content: "Edit, Sign, Merge, Split, and Compress PDFs online with PDF Editor Kenya. Powered by My World Africa AI. The most advanced document workspace in East Africa." },
+      { name: "keywords", content: "PDF Editor Kenya, My World Africa, Edit PDF Online, Sign PDF Kenya, Merge PDF, Split PDF, Compress PDF, AI PDF Scanner, Document Workspace" },
       { name: "author", content: "My World Africa" },
-      { property: "og:title", content: "PDF Editor Kenya - Free PDF Editor" },
-      { property: "og:description", content: "Edit your PDF documents for free. Professional tools including AI font matching, QR code generation, and secure redaction. Powered by My World Africa." },
+      { property: "og:title", content: "PDF Editor Kenya - Professional AI Document Workspace" },
+      { property: "og:description", content: "The all-in-one professional PDF workspace for Kenya. Edit, sign, and manage your documents with AI-powered tools." },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/favicon-192x192.png" },
+      { property: "og:image", content: "/pdf editor.png" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "/favicon-192x192.png" },
-      { name: "twitter:site", content: "@OnlineWorldKenya" },
+      { name: "twitter:image", content: "/pdf editor.png" },
+      { name: "twitter:site", content: "@MyWorldAfrica" },
     ],
     links: [
       {
@@ -113,13 +114,18 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "@/components/ui/sonner";
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <TooltipProvider>
+        <Outlet />
+        <Toaster />
+      </TooltipProvider>
     </QueryClientProvider>
   );
 }
