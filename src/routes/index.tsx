@@ -386,25 +386,18 @@ function Dashboard() {
         <div className="flex flex-col animate-in fade-in duration-700 min-h-screen relative overflow-hidden bg-slate-50">
            {/* Background Image Layer */}
            <div
-             className="fixed inset-0 z-0 opacity-40 pointer-events-none bg-center bg-cover bg-no-repeat"
+             className="fixed inset-0 z-0 opacity-40 pointer-events-none bg-center bg-cover bg-no-repeat blur-[6px]"
              style={{ backgroundImage: "url('/pdf edit.png')" }}
            />
 
            {/* Landing Header (Fixed) */}
-           <header className="flex h-20 items-center justify-between px-10 border-b bg-white/95 backdrop-blur-xl fixed top-0 left-0 right-0 z-[100] shadow-md">
-              <div className="flex items-center gap-4">
-                 <div className="bg-brand p-2.5 rounded-2xl shadow-xl shadow-brand/30 text-white flex items-center justify-center">
-                    <img src="/pdf editor.png" alt="Logo" className="h-8 w-auto brightness-0 invert" />
-                 </div>
-                 <div className="flex flex-col">
-                    <span className="text-2xl font-black tracking-[0.2em] leading-none text-slate-900 uppercase">PDF <span className="text-brand">EDITOR</span></span>
-                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] mt-1.5 ml-0.5 italic text-white font-black bg-brand/80 px-2 py-0.5 rounded-sm">Kenya • My World Africa</span>
-                 </div>
+           <header className="flex min-h-[5rem] lg:h-24 items-center justify-between px-4 sm:px-10 border-b bg-white/95 backdrop-blur-xl fixed top-0 left-0 right-0 z-[100] shadow-md">
+              <div className="flex items-center gap-2 sm:gap-4">
+                 <img src="/pdf editor.png" alt="PDF Editor Kenya Logo" className="h-10 sm:h-16 w-auto" />
               </div>
-              <div className="flex items-center gap-6">
-                 <Button variant="ghost" className="font-black text-slate-700 hover:text-brand transition-colors uppercase tracking-widest text-xs" onClick={() => setCurrentView("dashboard")}>Dashboard</Button>
-                 <Button variant="ghost" className="font-black text-slate-700 hover:text-brand transition-colors uppercase tracking-widest text-xs" onClick={() => setCurrentView("contact")}>Contact</Button>
-                 <Button className="bg-brand font-black rounded-xl text-white px-8 h-12 shadow-lg shadow-brand/20 hover:scale-105 transition-transform uppercase tracking-widest text-xs" onClick={() => setCurrentView("upload")}>Get Started</Button>
+              <div className="flex items-center gap-2 sm:gap-6">
+                 <Button variant="ghost" className="hidden xs:inline-flex font-black text-slate-700 hover:text-brand transition-colors uppercase tracking-widest text-[10px] sm:text-xs" onClick={() => setCurrentView("contact")}>Contact</Button>
+                 <Button className="bg-brand font-black rounded-xl text-white px-3 sm:px-8 h-10 sm:h-12 shadow-lg shadow-brand/20 hover:scale-105 transition-transform uppercase tracking-widest text-[10px] sm:text-xs whitespace-nowrap" onClick={() => setCurrentView("upload")}>Get Started For Free</Button>
               </div>
            </header>
 
@@ -417,7 +410,7 @@ function Dashboard() {
                       <Sparkles className="h-4 w-4" />
                       The Official Document Intelligence System
                     </div>
-                    <h1 className="text-6xl md:text-8xl font-black tracking-tighter text-slate-900 leading-[0.85] uppercase">
+                    <h1 className="text-4xl sm:text-6xl md:text-8xl font-black tracking-tighter text-slate-900 leading-[0.85] uppercase">
                       AI-Powered <br />
                       <span className="text-brand">Smart Editor</span>
                     </h1>
@@ -494,6 +487,35 @@ function Dashboard() {
                 </div>
              </section>
 
+             {/* Tools Preview Section */}
+             <section className="py-24 bg-slate-900 relative overflow-hidden">
+                <div className="absolute inset-0 opacity-20 pointer-events-none bg-center bg-cover bg-no-repeat blur-sm" style={{ backgroundImage: "url('/tools.png')" }} />
+                <div className="max-w-7xl mx-auto px-10 relative z-10">
+                   <div className="flex flex-col lg:flex-row items-center gap-16">
+                      <div className="flex-1 space-y-8 text-left">
+                         <Badge className="bg-brand text-white font-black uppercase tracking-[0.2em] px-4 py-1">Professional Suite</Badge>
+                         <h2 className="text-5xl font-black text-white uppercase tracking-tighter leading-none">Complete <span className="text-brand">PDF Toolkit</span></h2>
+                         <p className="text-slate-400 text-lg font-black italic">Every tool you need to manage, edit, and secure your documents in one unified workspace.</p>
+                         <div className="grid grid-cols-2 gap-4">
+                            {QUICK_ACTIONS.slice(0, 4).map(action => (
+                               <div key={action.title} className="flex items-center gap-3 text-white/80">
+                                  <div className="h-2 w-2 rounded-full bg-brand" />
+                                  <span className="text-xs font-black uppercase tracking-widest">{action.title}</span>
+                               </div>
+                            ))}
+                         </div>
+                         <Button className="bg-brand h-14 px-8 rounded-xl font-black text-white uppercase tracking-widest" onClick={() => setCurrentView("tools")}>Explore All Tools</Button>
+                      </div>
+                      <div className="flex-1">
+                         <div className="relative group">
+                            <div className="absolute -inset-4 bg-brand/20 rounded-[3rem] blur-2xl"></div>
+                            <img src="/tools.png" alt="Tools Preview" className="relative rounded-[3rem] shadow-2xl border-4 border-white/10 group-hover:scale-105 transition-transform duration-700" />
+                         </div>
+                      </div>
+                   </div>
+                </div>
+             </section>
+
              {/* Footer Branding */}
              <section className="bg-slate-900 text-white py-32 px-12 rounded-[4rem] mx-10 my-24 relative overflow-hidden font-black">
                 <div className="absolute inset-0 bg-[url('/pdf edit.png')] opacity-30 mix-blend-overlay bg-cover bg-center"></div>
@@ -523,15 +545,9 @@ function Dashboard() {
              className="fixed inset-0 z-0 opacity-20 pointer-events-none bg-center bg-cover bg-no-repeat"
              style={{ backgroundImage: "url('/pdf edit.png')" }}
            />
-           <header className="flex h-20 items-center justify-between px-10 border-b bg-white/95 backdrop-blur sticky top-0 z-50 shadow-sm relative z-10 text-white font-black">
+           <header className="flex h-24 items-center justify-between px-10 border-b bg-white/95 backdrop-blur sticky top-0 z-50 shadow-sm relative z-10 text-white font-black">
               <div className="flex items-center gap-4">
-                 <div className="bg-brand p-2.5 rounded-2xl shadow-xl shadow-brand/30 text-white flex items-center justify-center">
-                    <img src="/pdf editor.png" alt="Logo" className="h-8 w-auto brightness-0 invert" />
-                 </div>
-                 <div className="flex flex-col">
-                    <span className="text-2xl font-black tracking-[0.2em] leading-none text-slate-900 uppercase">PDF <span className="text-brand font-black">EDITOR</span></span>
-                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] mt-1.5 ml-0.5 italic text-white font-black bg-brand/80 px-2 py-0.5 rounded-sm">Kenya • My World Africa</span>
-                 </div>
+                 <img src="/pdf editor.png" alt="PDF Editor Kenya Logo" className="h-16 w-auto" />
               </div>
               <div className="flex items-center gap-6">
                  <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-600 hover:bg-brand/10 hover:text-brand" onClick={() => setCurrentView("landing")}>
@@ -570,67 +586,86 @@ function Dashboard() {
 
     if (currentView === "tools") {
       return (
-        <div className="flex flex-col min-h-screen animate-in fade-in slide-in-from-bottom-4 duration-500 bg-white relative overflow-hidden">
+        <div className="flex flex-col min-h-screen animate-in fade-in slide-in-from-bottom-4 duration-500 bg-slate-950 relative overflow-hidden">
+           {/* Cybernetic Grid Background */}
+           <div className="absolute inset-0 z-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]"></div>
+
            <div
-             className="fixed inset-0 z-0 opacity-40 pointer-events-none bg-center bg-cover bg-no-repeat"
+             className="fixed inset-0 z-0 opacity-20 pointer-events-none bg-center bg-cover bg-no-repeat blur-[10px]"
              style={{ backgroundImage: "url('/tools.png')" }}
            />
-           <header className="flex h-20 items-center justify-between px-10 border-b bg-white/95 backdrop-blur sticky top-0 z-50 shadow-sm relative z-10 text-white font-black">
+
+           <header className="flex h-24 items-center justify-between px-10 border-b border-white/10 bg-black/40 backdrop-blur sticky top-0 z-50 shadow-sm relative z-10">
               <div className="flex items-center gap-4">
-                 <div className="bg-brand p-2.5 rounded-2xl shadow-xl shadow-brand/30 text-white flex items-center justify-center">
-                    <img src="/pdf editor.png" alt="Logo" className="h-8 w-auto brightness-0 invert" />
-                 </div>
-                 <div className="flex flex-col">
-                    <span className="text-2xl font-black tracking-[0.2em] leading-none text-slate-900 uppercase">PDF <span className="text-brand font-black">EDITOR</span></span>
-                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] mt-1.5 ml-0.5 italic text-white font-black bg-brand/80 px-2 py-0.5 rounded-sm">Kenya • My World Africa</span>
-                 </div>
+                 <img src="/pdf editor.png" alt="PDF Editor Kenya Logo" className="h-16 w-auto" />
               </div>
               <div className="flex items-center gap-6">
-                 <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-600 hover:bg-brand/10 hover:text-brand" onClick={() => setCurrentView("landing")}>
+                 <Button variant="ghost" size="icon" className="h-10 w-10 text-white/60 hover:bg-white/10 hover:text-brand" onClick={() => setCurrentView("landing")}>
                     <Home className="h-5 w-5 font-black" />
                  </Button>
               </div>
            </header>
 
            <div className="relative z-10 max-w-7xl mx-auto px-10 flex-1 py-20">
-              <div className="mb-16 text-center max-w-3xl mx-auto space-y-4">
-                <Badge variant="outline" className="px-4 py-1.5 rounded-full border-brand/20 text-brand font-black uppercase tracking-widest text-[9px] bg-brand/5 backdrop-blur-sm shadow-sm">Neural Selection Phase</Badge>
-                <h2 className="text-6xl font-black tracking-tight text-slate-900 uppercase tracking-tighter drop-shadow-sm">What is your next move?</h2>
-                <p className="text-slate-700 text-xl font-black italic">Select a tool to transform your document.</p>
+              <div className="mb-16 text-center max-w-3xl mx-auto space-y-6">
+                <div className="flex justify-center">
+                  <div className="px-4 py-1 border border-brand/50 bg-brand/10 text-brand font-black uppercase tracking-[0.3em] text-[10px] flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 bg-brand animate-pulse"></span>
+                    Neural Selection Phase
+                  </div>
+                </div>
+                <h2 className="text-6xl font-black tracking-tight text-white uppercase tracking-tighter drop-shadow-[0_0_15px_rgba(255,255,255,0.1)]">Initialize Action</h2>
+                <p className="text-white/60 text-xl font-black italic tracking-wide">Select a core module to execute operations.</p>
               </div>
 
-              <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                  {QUICK_ACTIONS.map((action) => (
-                   <Card
+                   <div
                      key={action.title}
                      className={cn(
-                       "cursor-pointer hover:border-brand hover:shadow-2xl transition-all duration-500 relative group overflow-hidden border-2 bg-white/90 backdrop-blur-xl rounded-[2.5rem] shadow-xl p-4",
-                       action.comingSoon && "opacity-80 grayscale cursor-not-allowed"
+                       "group relative cursor-pointer transition-all duration-300",
+                       action.comingSoon && "opacity-50 grayscale cursor-not-allowed"
                      )}
-                     onClick={() => handleQuickAction(action.title)}
+                     onClick={() => !action.comingSoon && handleQuickAction(action.title)}
                    >
-                     {action.comingSoon && (
-                       <div className="absolute top-6 right-6 z-10">
-                         <Badge className="bg-pink-500 text-white font-black text-[9px] uppercase tracking-widest border-none px-3 py-1 rounded-full shadow-lg">Coming Soon</Badge>
-                       </div>
-                     )}
-                     <CardContent className="p-8 flex flex-col items-center text-center space-y-6">
-                       <div className={cn("h-24 w-24 rounded-[2rem] flex items-center justify-center mb-2 group-hover:scale-110 group-hover:-rotate-6 transition-all duration-500 shadow-inner", action.bg)}>
-                          <action.icon className={cn("h-10 w-10 text-white font-black")} />
-                       </div>
-                       <div>
-                         <CardTitle className="text-2xl font-black text-slate-900 tracking-tight uppercase">{action.title}</CardTitle>
-                         <CardDescription className="text-[11px] text-slate-500 leading-relaxed font-black uppercase tracking-widest mt-2">{action.description}</CardDescription>
-                       </div>
-                     </CardContent>
-                   </Card>
+                     {/* Tech Corner Markers */}
+                     <div className="absolute -top-1 -left-1 w-4 h-4 border-t-2 border-l-2 border-brand/40 group-hover:border-brand transition-colors z-20"></div>
+                     <div className="absolute -bottom-1 -right-1 w-4 h-4 border-b-2 border-r-2 border-brand/40 group-hover:border-brand transition-colors z-20"></div>
+
+                     <Card
+                       className="rounded-none border-white/10 bg-white/5 backdrop-blur-xl hover:bg-white/10 hover:border-brand/40 transition-all duration-500 h-full relative overflow-hidden"
+                     >
+                        <div className="absolute inset-0 bg-gradient-to-br from-brand/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+
+                        {action.comingSoon && (
+                           <div className="absolute top-0 right-0">
+                             <div className="bg-pink-600 text-white font-black text-[8px] uppercase tracking-widest px-3 py-1">SOON_</div>
+                           </div>
+                        )}
+
+                        <CardContent className="p-10 flex flex-col items-center text-center space-y-8">
+                           <div className={cn("h-20 w-20 rounded-none flex items-center justify-center transition-all duration-500 border border-white/10 group-hover:border-brand group-hover:rotate-45", action.bg.replace('bg-', 'text-'))}>
+                              <action.icon className="h-8 w-8 group-hover:-rotate-45 transition-transform" />
+                           </div>
+                           <div className="space-y-3">
+                             <CardTitle className="text-xl font-black text-white tracking-tighter uppercase group-hover:text-brand transition-colors">{action.title}</CardTitle>
+                             <div className="h-0.5 w-8 bg-brand/30 group-hover:w-full transition-all duration-500 mx-auto"></div>
+                             <CardDescription className="text-[10px] text-white/40 leading-relaxed font-black uppercase tracking-[0.2em]">{action.description}</CardDescription>
+                           </div>
+                        </CardContent>
+                     </Card>
+                   </div>
                  ))}
               </div>
 
               <div className="mt-20 text-center">
-                 <Button variant="ghost" className="text-slate-500 font-black uppercase tracking-widest hover:text-brand transition-colors" onClick={() => setCurrentView("landing")}>
-                    <Home className="mr-3 h-5 w-5 font-black" />
-                    RETURN TO HEADQUARTERS
+                 <Button
+                   variant="outline"
+                   className="border-white/10 text-white/40 font-black uppercase tracking-[0.3em] text-xs hover:text-brand hover:border-brand transition-all rounded-none px-10 h-14 bg-transparent"
+                   onClick={() => setCurrentView("landing")}
+                 >
+                    <Home className="mr-3 h-4 w-4" />
+                    Terminal Shutdown
                  </Button>
               </div>
            </div>
@@ -642,18 +677,12 @@ function Dashboard() {
       return (
         <div className="flex flex-col min-h-screen bg-slate-50 relative overflow-hidden">
            <div
-             className="fixed inset-0 z-0 opacity-20 pointer-events-none bg-center bg-cover bg-no-repeat"
+             className="fixed inset-0 z-0 opacity-20 pointer-events-none bg-center bg-cover bg-no-repeat blur-[8px]"
              style={{ backgroundImage: "url('/pdf edit.png')" }}
            />
-           <header className="flex h-20 items-center justify-between px-10 border-b bg-white/95 backdrop-blur sticky top-0 z-50 shadow-sm relative z-10">
+           <header className="flex h-24 items-center justify-between px-10 border-b bg-white/95 backdrop-blur sticky top-0 z-50 shadow-sm relative z-10">
               <div className="flex items-center gap-4">
-                 <div className="bg-brand p-2.5 rounded-2xl shadow-xl shadow-brand/30 text-white flex items-center justify-center">
-                    <img src="/pdf editor.png" alt="Logo" className="h-8 w-auto brightness-0 invert" />
-                 </div>
-                 <div className="flex flex-col">
-                    <span className="text-2xl font-black tracking-[0.2em] leading-none text-slate-900 uppercase">PDF <span className="text-brand font-black">EDITOR</span></span>
-                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] mt-1.5 ml-0.5 italic text-white font-black bg-brand/80 px-2 py-0.5 rounded-sm">Kenya • My World Africa</span>
-                 </div>
+                 <img src="/pdf editor.png" alt="PDF Editor Kenya Logo" className="h-16 w-auto" />
               </div>
               <div className="flex items-center gap-6">
                  <Button variant="ghost" size="icon" className="h-10 w-10 text-slate-600 hover:bg-brand/10 hover:text-brand" onClick={() => setCurrentView("landing")}>
@@ -669,42 +698,23 @@ function Dashboard() {
               </div>
 
               <div className="grid gap-10 lg:grid-cols-5">
-                 <div className="lg:col-span-2 space-y-6">
-                    <Card className="border-none shadow-xl bg-white/90 backdrop-blur p-6 group hover:bg-brand transition-all duration-500 rounded-[2rem]">
-                       <a href="https://wa.me/254701460110" target="_blank" rel="noreferrer" className="flex items-center gap-6">
-                          <div className="h-16 w-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:bg-white group-hover:scale-110 transition-all shadow-sm">
-                             <MessageCircle className="h-8 w-8" />
-                          </div>
-                          <div>
-                             <p className="text-xs font-bold uppercase tracking-widest text-slate-400 group-hover:text-white/70">WhatsApp</p>
-                             <p className="text-xl font-black text-slate-900 group-hover:text-white">+254 701 460110</p>
-                          </div>
-                       </a>
-                    </Card>
-                    <Card className="border-none shadow-xl bg-white/90 backdrop-blur p-6 group hover:bg-blue-600 transition-all duration-500 rounded-[2rem]">
-                       <a href="https://www.facebook.com/Daniwesttechnologies" target="_blank" rel="noreferrer" className="flex items-center gap-6">
-                          <div className="h-16 w-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-white group-hover:scale-110 transition-all shadow-sm">
-                             <Facebook className="h-8 w-8" />
-                          </div>
-                          <div>
-                             <p className="text-xs font-bold uppercase tracking-widest text-slate-400 group-hover:text-white/70">Facebook</p>
-                             <p className="text-xl font-black text-slate-900 group-hover:text-white uppercase">Daniwest Technologies</p>
-                          </div>
-                       </a>
-                    </Card>
-                    <Card className="border-none shadow-xl bg-white/90 backdrop-blur p-6 group hover:bg-slate-900 transition-all duration-500 rounded-[2rem]">
-                       <a href="#" className="flex items-center gap-6">
-                          <div className="h-16 w-16 rounded-2xl bg-slate-100 text-slate-900 flex items-center justify-center group-hover:bg-white group-hover:scale-110 transition-all shadow-sm">
-                             <Music className="h-8 w-8" />
-                          </div>
-                          <div>
-                             <p className="text-xs font-bold uppercase tracking-widest text-slate-400 group-hover:text-white/70">TikTok</p>
-                             <p className="text-xl font-black text-slate-900 group-hover:text-white uppercase">@PDFEditorKenya</p>
-                          </div>
-                       </a>
-                    </Card>
+                 <div className="lg:col-span-2 flex flex-col gap-4">
+                    <div className="flex flex-wrap gap-4 justify-center lg:justify-start">
+                        <a href="https://wa.me/254701460110" target="_blank" rel="noreferrer" className="h-12 w-12 rounded-full overflow-hidden shadow-lg hover:scale-110 transition-transform bg-white flex items-center justify-center">
+                            <img src="/whatsapp.jfif" alt="WhatsApp" className="h-full w-full object-cover" />
+                        </a>
+                        <a href="https://www.facebook.com/Daniwesttechnologies" target="_blank" rel="noreferrer" className="h-12 w-12 rounded-full shadow-lg hover:scale-110 transition-transform bg-blue-600 flex items-center justify-center text-white">
+                            <Facebook className="h-6 w-6 fill-white" />
+                        </a>
+                        <a href="https://www.tiktok.com/@pdfeditorkenya" target="_blank" rel="noreferrer" className="h-12 w-12 rounded-full shadow-lg hover:scale-110 transition-transform bg-black flex items-center justify-center text-white">
+                            <Music className="h-6 w-6" />
+                        </a>
+                        <a href="mailto:myworldafrica1@gmail.com" className="h-12 w-12 rounded-full shadow-lg hover:scale-110 transition-transform bg-red-500 flex items-center justify-center text-white">
+                            <Mail className="h-6 w-6" />
+                        </a>
+                    </div>
                  </div>
-                 <Card className="lg:col-span-3 border-none shadow-2xl p-10 bg-white space-y-8 rounded-[3rem]">
+                 <Card className="lg:col-span-3 border-none shadow-2xl p-10 bg-white/80 backdrop-blur space-y-8 rounded-[3rem]">
                     <div className="flex items-center gap-4">
                        <div className="h-14 w-14 rounded-2xl bg-brand text-white flex items-center justify-center shadow-lg shadow-brand/20 font-black">
                           <MessageSquare className="h-7 w-7" />
@@ -761,12 +771,12 @@ function Dashboard() {
       case "dashboard":
         return (
           <>
-            <div className="mb-8 flex flex-col md:flex-row items-center justify-between gap-4 text-white font-black">
+            <div className="mb-8 flex flex-col md:flex-row items-center justify-between gap-4 text-slate-900 font-black">
               <div className="flex items-center gap-4">
                 <img src="/pdf editor.png" alt="Logo" className="h-16 w-auto" />
                 <div>
-                  <h1 className="text-3xl font-bold tracking-tight uppercase font-black">PDF Editor Kenya</h1>
-                  <p className="text-muted-foreground flex items-center gap-2 italic">
+                  <h1 className="text-3xl font-bold tracking-tight uppercase font-black text-slate-900">PDF Editor Kenya</h1>
+                  <p className="text-slate-500 flex items-center gap-2 italic">
                     <span className="flex h-2 w-2 rounded-full bg-green-500 animate-pulse"></span>
                     Online & Secure • Powered by My World Africa
                   </p>
@@ -795,7 +805,7 @@ function Dashboard() {
               </div>
             </div>
 
-            <section className="mb-12 text-white font-black">
+            <section className="mb-12 text-slate-900 font-black">
               <h2 className="mb-4 text-lg font-black uppercase tracking-widest text-slate-800">Quick Actions</h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {QUICK_ACTIONS.map((action) => (
@@ -821,7 +831,7 @@ function Dashboard() {
               </div>
             </section>
 
-            <section className="text-white font-black">
+            <section className="text-slate-900 font-black">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-lg font-black uppercase tracking-widest text-slate-800">Recent Documents</h2>
                 <Button variant="link" className="text-brand font-black" onClick={() => setCurrentView("recent")}>View all</Button>
@@ -993,7 +1003,7 @@ function Dashboard() {
 
   return (
     <div className="flex min-h-screen bg-[#f8fafc] font-black">
-      {currentView !== "landing" && currentView !== "upload" && currentView !== "tools" && (
+      {currentView !== "landing" && currentView !== "upload" && currentView !== "tools" && currentView !== "contact" && (
         <aside className={cn(
           "hidden lg:flex flex-col border-r bg-white sticky top-0 h-screen shadow-sm transition-all duration-300 z-[60]",
           isSidebarCollapsed ? "w-20" : "w-64"
@@ -1016,7 +1026,7 @@ function Dashboard() {
       )}
 
       <main className="flex-1 overflow-auto flex flex-col relative z-10">
-        {(currentView !== "landing" && currentView !== "upload" && currentView !== "tools") && (
+        {(currentView !== "landing" && currentView !== "upload" && currentView !== "tools" && currentView !== "contact") && (
           <header className="flex h-20 items-center justify-between border-b bg-white/80 backdrop-blur-md px-10 sticky top-0 z-50 shadow-sm">
             <div className="relative w-[400px] group"><Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground group-focus-within:text-brand transition-colors font-black" /><Input className="pl-12 pr-10 h-11 bg-muted/40 border-none focus-visible:ring-2 focus-visible:ring-brand/20 transition-all rounded-xl font-black" placeholder="Search documents..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />{searchQuery && (<button onClick={() => setSearchQuery("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-brand transition-colors font-black"><X className="h-4 w-4 font-black" /></button>)}</div>
             <div className="flex items-center gap-6">
@@ -1029,13 +1039,15 @@ function Dashboard() {
           </header>
         )}
 
-        <div className={cn("relative flex-1", (currentView === "landing" || currentView === "upload" || currentView === "tools") ? "" : "p-10 pb-32")}>
+        <div className={cn("relative flex-1", (currentView === "landing" || currentView === "upload" || currentView === "tools" || currentView === "contact") ? "" : "p-4 sm:p-10 pb-32")}>
           {renderContent()}
           <input type="file" ref={fileInputRef} className="hidden" accept=".pdf" onChange={handleUpload} />
-          {currentView !== "landing" && currentView !== "upload" && currentView !== "tools" && (
+          {currentView !== "upload" && currentView !== "tools" && (
             <footer className="absolute bottom-0 left-0 right-0 border-t bg-white/50 backdrop-blur-sm p-8 relative z-20">
               <div className="flex flex-col items-center justify-between gap-6 md:flex-row max-w-7xl mx-auto font-black">
-                <div className="flex items-center gap-4 text-sm text-muted-foreground font-black"><div className="bg-brand/10 p-2 rounded-lg font-black"><img src="/pdf editor.png" alt="Logo" className="h-6 w-auto" /></div><div className="flex flex-col font-black"><span className="font-black text-slate-600 uppercase tracking-tighter">© 2026 PDF Editor Kenya</span><a href="https://myworldafric.vercel.app" target="_blank" rel="noreferrer" className="text-[11px] text-brand hover:underline font-black italic tracking-widest">powered by my world africa</a></div></div>
+                <div className="flex items-center gap-4 text-sm text-muted-foreground font-black">
+                   <img src="/pdf editor.png" alt="Logo" className="h-10 w-auto" />
+                   <div className="flex flex-col font-black"><span className="font-black text-slate-600 uppercase tracking-tighter">© 2026 PDF Editor Kenya</span><a href="https://myworldafric.vercel.app" target="_blank" rel="noreferrer" className="text-[11px] text-brand hover:underline font-black italic tracking-widest">powered by my world africa</a></div></div>
                 <div className="flex flex-wrap items-center justify-center gap-3 text-sm font-black text-muted-foreground"><Tooltip><TooltipTrigger asChild><a href="https://wa.me/254701460110" target="_blank" rel="noreferrer" className="h-10 w-10 flex items-center justify-center transition-all hover:scale-110 group font-black"><img src="/whatsapp.jfif" alt="WhatsApp" className="h-8 w-8 rounded-full shadow-sm font-black" /></a></TooltipTrigger><TooltipContent className="font-black">WhatsApp Support</TooltipContent></Tooltip><Tooltip><TooltipTrigger asChild><a href="https://www.facebook.com/Daniwesttechnologies" target="_blank" rel="noreferrer" className="h-10 w-10 flex items-center justify-center text-blue-600 hover:text-blue-700 transition-all bg-blue-50 rounded-xl border border-blue-100 shadow-sm group font-black"><Facebook className="h-5 w-5 fill-blue-600 group-hover:scale-110 transition-transform font-black" /></a></TooltipTrigger><TooltipContent className="font-black">Facebook Page</TooltipContent></Tooltip></div>
               </div>
             </footer>
