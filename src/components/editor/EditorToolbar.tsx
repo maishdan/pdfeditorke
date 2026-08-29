@@ -36,7 +36,9 @@ import {
   Sparkles,
   Maximize2,
   Home,
+  Files,
 } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
 import { Separator } from "@/components/ui/separator";
 import {
   Tooltip,
@@ -98,6 +100,7 @@ const TOOLS: { id: ToolId; icon: any; label: string; shortcut?: string }[] = [
 ];
 
 export function EditorToolbar({ editor }: Props) {
+  const navigate = useNavigate();
   const [exporting, setExporting] = useState(false);
   const [showMeta, setShowMeta] = useState(false);
   const isMobile = useIsMobile();
@@ -137,11 +140,24 @@ export function EditorToolbar({ editor }: Props) {
 
           {/* LEFT SECTION: Logo & Back */}
           <div className="flex items-center gap-1 shrink-0 overflow-hidden">
-            <Button variant="ghost" size="icon" className="text-chrome-muted hover:text-white shrink-0 h-9 w-9" asChild>
-              <a href="/">
-                <Home className="h-4 w-4" />
-              </a>
-            </Button>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" className="text-chrome-muted hover:text-white shrink-0 h-9 w-9" onClick={() => navigate({ to: "/" })}>
+                    <Home className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Home</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" className="text-chrome-muted hover:text-white shrink-0 h-9 w-9" onClick={() => navigate({ to: "/", search: { view: "dashboard" } })}>
+                    <Files className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Dashboard</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
 
             <div className="bg-brand p-1.5 rounded-lg shadow-lg shadow-brand/20 mx-1 hidden xs:block">
               <img src="/pdf editor.png" alt="Logo" className="h-5 w-auto shrink-0 brightness-0 invert" />

@@ -12,6 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ImageEditorRouteImport } from './routes/image-editor'
 import { Route as EditorDocumentIdRouteImport } from './routes/editor.$documentId'
+import { Route as ToolsCompressRouteImport } from './routes/tools.compress'
+import { Route as ToolsMergeRouteImport } from './routes/tools.merge'
+import { Route as ToolsSignRouteImport } from './routes/tools.sign'
+import { Route as ToolsSplitRouteImport } from './routes/tools.split'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +32,93 @@ const EditorDocumentIdRoute = EditorDocumentIdRouteImport.update({
   path: '/editor/$documentId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsCompressRoute = ToolsCompressRouteImport.update({
+  id: '/tools/compress',
+  path: '/tools/compress',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsMergeRoute = ToolsMergeRouteImport.update({
+  id: '/tools/merge',
+  path: '/tools/merge',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsSignRoute = ToolsSignRouteImport.update({
+  id: '/tools/sign',
+  path: '/tools/sign',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsSplitRoute = ToolsSplitRouteImport.update({
+  id: '/tools/split',
+  path: '/tools/split',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/image-editor': typeof ImageEditorRoute
   '/editor/$documentId': typeof EditorDocumentIdRoute
+  '/tools/compress': typeof ToolsCompressRoute
+  '/tools/merge': typeof ToolsMergeRoute
+  '/tools/sign': typeof ToolsSignRoute
+  '/tools/split': typeof ToolsSplitRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/image-editor': typeof ImageEditorRoute
   '/editor/$documentId': typeof EditorDocumentIdRoute
+  '/tools/compress': typeof ToolsCompressRoute
+  '/tools/merge': typeof ToolsMergeRoute
+  '/tools/sign': typeof ToolsSignRoute
+  '/tools/split': typeof ToolsSplitRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/image-editor': typeof ImageEditorRoute
   '/editor/$documentId': typeof EditorDocumentIdRoute
+  '/tools/compress': typeof ToolsCompressRoute
+  '/tools/merge': typeof ToolsMergeRoute
+  '/tools/sign': typeof ToolsSignRoute
+  '/tools/split': typeof ToolsSplitRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/image-editor' | '/editor/$documentId'
+  fullPaths:
+    | '/'
+    | '/image-editor'
+    | '/editor/$documentId'
+    | '/tools/compress'
+    | '/tools/merge'
+    | '/tools/sign'
+    | '/tools/split'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/image-editor' | '/editor/$documentId'
-  id: '__root__' | '/' | '/image-editor' | '/editor/$documentId'
+  to:
+    | '/'
+    | '/image-editor'
+    | '/editor/$documentId'
+    | '/tools/compress'
+    | '/tools/merge'
+    | '/tools/sign'
+    | '/tools/split'
+  id:
+    | '__root__'
+    | '/'
+    | '/image-editor'
+    | '/editor/$documentId'
+    | '/tools/compress'
+    | '/tools/merge'
+    | '/tools/sign'
+    | '/tools/split'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ImageEditorRoute: typeof ImageEditorRoute
   EditorDocumentIdRoute: typeof EditorDocumentIdRoute
+  ToolsCompressRoute: typeof ToolsCompressRoute
+  ToolsMergeRoute: typeof ToolsMergeRoute
+  ToolsSignRoute: typeof ToolsSignRoute
+  ToolsSplitRoute: typeof ToolsSplitRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +144,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EditorDocumentIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tools/compress': {
+      id: '/tools/compress'
+      path: '/tools/compress'
+      fullPath: '/tools/compress'
+      preLoaderRoute: typeof ToolsCompressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/merge': {
+      id: '/tools/merge'
+      path: '/tools/merge'
+      fullPath: '/tools/merge'
+      preLoaderRoute: typeof ToolsMergeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/sign': {
+      id: '/tools/sign'
+      path: '/tools/sign'
+      fullPath: '/tools/sign'
+      preLoaderRoute: typeof ToolsSignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/split': {
+      id: '/tools/split'
+      path: '/tools/split'
+      fullPath: '/tools/split'
+      preLoaderRoute: typeof ToolsSplitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +179,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ImageEditorRoute: ImageEditorRoute,
   EditorDocumentIdRoute: EditorDocumentIdRoute,
+  ToolsCompressRoute: ToolsCompressRoute,
+  ToolsMergeRoute: ToolsMergeRoute,
+  ToolsSignRoute: ToolsSignRoute,
+  ToolsSplitRoute: ToolsSplitRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
