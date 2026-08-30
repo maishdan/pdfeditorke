@@ -10,7 +10,30 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AiCareerRouteImport } from './routes/ai-career'
+import { Route as CompressPdfRouteImport } from './routes/compress-pdf'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DeletePdfPagesRouteImport } from './routes/delete-pdf-pages'
+import { Route as EditPdfRouteImport } from './routes/edit-pdf'
+import { Route as ExtractPdfPagesRouteImport } from './routes/extract-pdf-pages'
 import { Route as ImageEditorRouteImport } from './routes/image-editor'
+import { Route as ImageEditorInfoRouteImport } from './routes/image-editor-info'
+import { Route as JpgToPdfRouteImport } from './routes/jpg-to-pdf'
+import { Route as MergePdfRouteImport } from './routes/merge-pdf'
+import { Route as OcrPdfRouteImport } from './routes/ocr-pdf'
+import { Route as PdfToWordRouteImport } from './routes/pdf-to-word'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ProtectPdfRouteImport } from './routes/protect-pdf'
+import { Route as RedactPdfRouteImport } from './routes/redact-pdf'
+import { Route as RotatePdfRouteImport } from './routes/rotate-pdf'
+import { Route as SecurityRouteImport } from './routes/security'
+import { Route as SignPdfRouteImport } from './routes/sign-pdf'
+import { Route as SplitPdfRouteImport } from './routes/split-pdf'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as ToolsRouteImport } from './routes/tools'
+import { Route as UnlockPdfRouteImport } from './routes/unlock-pdf'
+import { Route as WordToPdfRouteImport } from './routes/word-to-pdf'
 import { Route as EditorDocumentIdRouteImport } from './routes/editor.$documentId'
 import { Route as ToolsCompressRouteImport } from './routes/tools.compress'
 import { Route as ToolsMergeRouteImport } from './routes/tools.merge'
@@ -22,9 +45,124 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiCareerRoute = AiCareerRouteImport.update({
+  id: '/ai-career',
+  path: '/ai-career',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompressPdfRoute = CompressPdfRouteImport.update({
+  id: '/compress-pdf',
+  path: '/compress-pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeletePdfPagesRoute = DeletePdfPagesRouteImport.update({
+  id: '/delete-pdf-pages',
+  path: '/delete-pdf-pages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EditPdfRoute = EditPdfRouteImport.update({
+  id: '/edit-pdf',
+  path: '/edit-pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExtractPdfPagesRoute = ExtractPdfPagesRouteImport.update({
+  id: '/extract-pdf-pages',
+  path: '/extract-pdf-pages',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ImageEditorRoute = ImageEditorRouteImport.update({
   id: '/image-editor',
   path: '/image-editor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImageEditorInfoRoute = ImageEditorInfoRouteImport.update({
+  id: '/image-editor-info',
+  path: '/image-editor-info',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JpgToPdfRoute = JpgToPdfRouteImport.update({
+  id: '/jpg-to-pdf',
+  path: '/jpg-to-pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MergePdfRoute = MergePdfRouteImport.update({
+  id: '/merge-pdf',
+  path: '/merge-pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OcrPdfRoute = OcrPdfRouteImport.update({
+  id: '/ocr-pdf',
+  path: '/ocr-pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PdfToWordRoute = PdfToWordRouteImport.update({
+  id: '/pdf-to-word',
+  path: '/pdf-to-word',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProtectPdfRoute = ProtectPdfRouteImport.update({
+  id: '/protect-pdf',
+  path: '/protect-pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RedactPdfRoute = RedactPdfRouteImport.update({
+  id: '/redact-pdf',
+  path: '/redact-pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RotatePdfRoute = RotatePdfRouteImport.update({
+  id: '/rotate-pdf',
+  path: '/rotate-pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecurityRoute = SecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignPdfRoute = SignPdfRouteImport.update({
+  id: '/sign-pdf',
+  path: '/sign-pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SplitPdfRoute = SplitPdfRouteImport.update({
+  id: '/split-pdf',
+  path: '/split-pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsRoute = ToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnlockPdfRoute = UnlockPdfRouteImport.update({
+  id: '/unlock-pdf',
+  path: '/unlock-pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WordToPdfRoute = WordToPdfRouteImport.update({
+  id: '/word-to-pdf',
+  path: '/word-to-pdf',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EditorDocumentIdRoute = EditorDocumentIdRouteImport.update({
@@ -33,29 +171,52 @@ const EditorDocumentIdRoute = EditorDocumentIdRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const ToolsCompressRoute = ToolsCompressRouteImport.update({
-  id: '/tools/compress',
-  path: '/tools/compress',
-  getParentRoute: () => rootRouteImport,
+  id: '/compress',
+  path: '/compress',
+  getParentRoute: () => ToolsRoute,
 } as any)
 const ToolsMergeRoute = ToolsMergeRouteImport.update({
-  id: '/tools/merge',
-  path: '/tools/merge',
-  getParentRoute: () => rootRouteImport,
+  id: '/merge',
+  path: '/merge',
+  getParentRoute: () => ToolsRoute,
 } as any)
 const ToolsSignRoute = ToolsSignRouteImport.update({
-  id: '/tools/sign',
-  path: '/tools/sign',
-  getParentRoute: () => rootRouteImport,
+  id: '/sign',
+  path: '/sign',
+  getParentRoute: () => ToolsRoute,
 } as any)
 const ToolsSplitRoute = ToolsSplitRouteImport.update({
-  id: '/tools/split',
-  path: '/tools/split',
-  getParentRoute: () => rootRouteImport,
+  id: '/split',
+  path: '/split',
+  getParentRoute: () => ToolsRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/ai-career': typeof AiCareerRoute
+  '/compress-pdf': typeof CompressPdfRoute
+  '/contact': typeof ContactRoute
+  '/delete-pdf-pages': typeof DeletePdfPagesRoute
+  '/edit-pdf': typeof EditPdfRoute
+  '/extract-pdf-pages': typeof ExtractPdfPagesRoute
   '/image-editor': typeof ImageEditorRoute
+  '/image-editor-info': typeof ImageEditorInfoRoute
+  '/jpg-to-pdf': typeof JpgToPdfRoute
+  '/merge-pdf': typeof MergePdfRoute
+  '/ocr-pdf': typeof OcrPdfRoute
+  '/pdf-to-word': typeof PdfToWordRoute
+  '/privacy': typeof PrivacyRoute
+  '/protect-pdf': typeof ProtectPdfRoute
+  '/redact-pdf': typeof RedactPdfRoute
+  '/rotate-pdf': typeof RotatePdfRoute
+  '/security': typeof SecurityRoute
+  '/sign-pdf': typeof SignPdfRoute
+  '/split-pdf': typeof SplitPdfRoute
+  '/terms': typeof TermsRoute
+  '/tools': typeof ToolsRouteWithChildren
+  '/unlock-pdf': typeof UnlockPdfRoute
+  '/word-to-pdf': typeof WordToPdfRoute
   '/editor/$documentId': typeof EditorDocumentIdRoute
   '/tools/compress': typeof ToolsCompressRoute
   '/tools/merge': typeof ToolsMergeRoute
@@ -64,7 +225,30 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/ai-career': typeof AiCareerRoute
+  '/compress-pdf': typeof CompressPdfRoute
+  '/contact': typeof ContactRoute
+  '/delete-pdf-pages': typeof DeletePdfPagesRoute
+  '/edit-pdf': typeof EditPdfRoute
+  '/extract-pdf-pages': typeof ExtractPdfPagesRoute
   '/image-editor': typeof ImageEditorRoute
+  '/image-editor-info': typeof ImageEditorInfoRoute
+  '/jpg-to-pdf': typeof JpgToPdfRoute
+  '/merge-pdf': typeof MergePdfRoute
+  '/ocr-pdf': typeof OcrPdfRoute
+  '/pdf-to-word': typeof PdfToWordRoute
+  '/privacy': typeof PrivacyRoute
+  '/protect-pdf': typeof ProtectPdfRoute
+  '/redact-pdf': typeof RedactPdfRoute
+  '/rotate-pdf': typeof RotatePdfRoute
+  '/security': typeof SecurityRoute
+  '/sign-pdf': typeof SignPdfRoute
+  '/split-pdf': typeof SplitPdfRoute
+  '/terms': typeof TermsRoute
+  '/tools': typeof ToolsRouteWithChildren
+  '/unlock-pdf': typeof UnlockPdfRoute
+  '/word-to-pdf': typeof WordToPdfRoute
   '/editor/$documentId': typeof EditorDocumentIdRoute
   '/tools/compress': typeof ToolsCompressRoute
   '/tools/merge': typeof ToolsMergeRoute
@@ -74,7 +258,30 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/ai-career': typeof AiCareerRoute
+  '/compress-pdf': typeof CompressPdfRoute
+  '/contact': typeof ContactRoute
+  '/delete-pdf-pages': typeof DeletePdfPagesRoute
+  '/edit-pdf': typeof EditPdfRoute
+  '/extract-pdf-pages': typeof ExtractPdfPagesRoute
   '/image-editor': typeof ImageEditorRoute
+  '/image-editor-info': typeof ImageEditorInfoRoute
+  '/jpg-to-pdf': typeof JpgToPdfRoute
+  '/merge-pdf': typeof MergePdfRoute
+  '/ocr-pdf': typeof OcrPdfRoute
+  '/pdf-to-word': typeof PdfToWordRoute
+  '/privacy': typeof PrivacyRoute
+  '/protect-pdf': typeof ProtectPdfRoute
+  '/redact-pdf': typeof RedactPdfRoute
+  '/rotate-pdf': typeof RotatePdfRoute
+  '/security': typeof SecurityRoute
+  '/sign-pdf': typeof SignPdfRoute
+  '/split-pdf': typeof SplitPdfRoute
+  '/terms': typeof TermsRoute
+  '/tools': typeof ToolsRouteWithChildren
+  '/unlock-pdf': typeof UnlockPdfRoute
+  '/word-to-pdf': typeof WordToPdfRoute
   '/editor/$documentId': typeof EditorDocumentIdRoute
   '/tools/compress': typeof ToolsCompressRoute
   '/tools/merge': typeof ToolsMergeRoute
@@ -85,7 +292,30 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
+    | '/ai-career'
+    | '/compress-pdf'
+    | '/contact'
+    | '/delete-pdf-pages'
+    | '/edit-pdf'
+    | '/extract-pdf-pages'
     | '/image-editor'
+    | '/image-editor-info'
+    | '/jpg-to-pdf'
+    | '/merge-pdf'
+    | '/ocr-pdf'
+    | '/pdf-to-word'
+    | '/privacy'
+    | '/protect-pdf'
+    | '/redact-pdf'
+    | '/rotate-pdf'
+    | '/security'
+    | '/sign-pdf'
+    | '/split-pdf'
+    | '/terms'
+    | '/tools'
+    | '/unlock-pdf'
+    | '/word-to-pdf'
     | '/editor/$documentId'
     | '/tools/compress'
     | '/tools/merge'
@@ -94,7 +324,30 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
+    | '/ai-career'
+    | '/compress-pdf'
+    | '/contact'
+    | '/delete-pdf-pages'
+    | '/edit-pdf'
+    | '/extract-pdf-pages'
     | '/image-editor'
+    | '/image-editor-info'
+    | '/jpg-to-pdf'
+    | '/merge-pdf'
+    | '/ocr-pdf'
+    | '/pdf-to-word'
+    | '/privacy'
+    | '/protect-pdf'
+    | '/redact-pdf'
+    | '/rotate-pdf'
+    | '/security'
+    | '/sign-pdf'
+    | '/split-pdf'
+    | '/terms'
+    | '/tools'
+    | '/unlock-pdf'
+    | '/word-to-pdf'
     | '/editor/$documentId'
     | '/tools/compress'
     | '/tools/merge'
@@ -103,7 +356,30 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
+    | '/ai-career'
+    | '/compress-pdf'
+    | '/contact'
+    | '/delete-pdf-pages'
+    | '/edit-pdf'
+    | '/extract-pdf-pages'
     | '/image-editor'
+    | '/image-editor-info'
+    | '/jpg-to-pdf'
+    | '/merge-pdf'
+    | '/ocr-pdf'
+    | '/pdf-to-word'
+    | '/privacy'
+    | '/protect-pdf'
+    | '/redact-pdf'
+    | '/rotate-pdf'
+    | '/security'
+    | '/sign-pdf'
+    | '/split-pdf'
+    | '/terms'
+    | '/tools'
+    | '/unlock-pdf'
+    | '/word-to-pdf'
     | '/editor/$documentId'
     | '/tools/compress'
     | '/tools/merge'
@@ -113,12 +389,31 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  AiCareerRoute: typeof AiCareerRoute
+  CompressPdfRoute: typeof CompressPdfRoute
+  ContactRoute: typeof ContactRoute
+  DeletePdfPagesRoute: typeof DeletePdfPagesRoute
+  EditPdfRoute: typeof EditPdfRoute
+  ExtractPdfPagesRoute: typeof ExtractPdfPagesRoute
   ImageEditorRoute: typeof ImageEditorRoute
+  ImageEditorInfoRoute: typeof ImageEditorInfoRoute
+  JpgToPdfRoute: typeof JpgToPdfRoute
+  MergePdfRoute: typeof MergePdfRoute
+  OcrPdfRoute: typeof OcrPdfRoute
+  PdfToWordRoute: typeof PdfToWordRoute
+  PrivacyRoute: typeof PrivacyRoute
+  ProtectPdfRoute: typeof ProtectPdfRoute
+  RedactPdfRoute: typeof RedactPdfRoute
+  RotatePdfRoute: typeof RotatePdfRoute
+  SecurityRoute: typeof SecurityRoute
+  SignPdfRoute: typeof SignPdfRoute
+  SplitPdfRoute: typeof SplitPdfRoute
+  TermsRoute: typeof TermsRoute
+  ToolsRoute: typeof ToolsRouteWithChildren
+  UnlockPdfRoute: typeof UnlockPdfRoute
+  WordToPdfRoute: typeof WordToPdfRoute
   EditorDocumentIdRoute: typeof EditorDocumentIdRoute
-  ToolsCompressRoute: typeof ToolsCompressRoute
-  ToolsMergeRoute: typeof ToolsMergeRoute
-  ToolsSignRoute: typeof ToolsSignRoute
-  ToolsSplitRoute: typeof ToolsSplitRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -130,11 +425,172 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-career': {
+      id: '/ai-career'
+      path: '/ai-career'
+      fullPath: '/ai-career'
+      preLoaderRoute: typeof AiCareerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compress-pdf': {
+      id: '/compress-pdf'
+      path: '/compress-pdf'
+      fullPath: '/compress-pdf'
+      preLoaderRoute: typeof CompressPdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delete-pdf-pages': {
+      id: '/delete-pdf-pages'
+      path: '/delete-pdf-pages'
+      fullPath: '/delete-pdf-pages'
+      preLoaderRoute: typeof DeletePdfPagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/edit-pdf': {
+      id: '/edit-pdf'
+      path: '/edit-pdf'
+      fullPath: '/edit-pdf'
+      preLoaderRoute: typeof EditPdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/extract-pdf-pages': {
+      id: '/extract-pdf-pages'
+      path: '/extract-pdf-pages'
+      fullPath: '/extract-pdf-pages'
+      preLoaderRoute: typeof ExtractPdfPagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/image-editor': {
       id: '/image-editor'
       path: '/image-editor'
       fullPath: '/image-editor'
       preLoaderRoute: typeof ImageEditorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/image-editor-info': {
+      id: '/image-editor-info'
+      path: '/image-editor-info'
+      fullPath: '/image-editor-info'
+      preLoaderRoute: typeof ImageEditorInfoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jpg-to-pdf': {
+      id: '/jpg-to-pdf'
+      path: '/jpg-to-pdf'
+      fullPath: '/jpg-to-pdf'
+      preLoaderRoute: typeof JpgToPdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/merge-pdf': {
+      id: '/merge-pdf'
+      path: '/merge-pdf'
+      fullPath: '/merge-pdf'
+      preLoaderRoute: typeof MergePdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ocr-pdf': {
+      id: '/ocr-pdf'
+      path: '/ocr-pdf'
+      fullPath: '/ocr-pdf'
+      preLoaderRoute: typeof OcrPdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pdf-to-word': {
+      id: '/pdf-to-word'
+      path: '/pdf-to-word'
+      fullPath: '/pdf-to-word'
+      preLoaderRoute: typeof PdfToWordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/protect-pdf': {
+      id: '/protect-pdf'
+      path: '/protect-pdf'
+      fullPath: '/protect-pdf'
+      preLoaderRoute: typeof ProtectPdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/redact-pdf': {
+      id: '/redact-pdf'
+      path: '/redact-pdf'
+      fullPath: '/redact-pdf'
+      preLoaderRoute: typeof RedactPdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rotate-pdf': {
+      id: '/rotate-pdf'
+      path: '/rotate-pdf'
+      fullPath: '/rotate-pdf'
+      preLoaderRoute: typeof RotatePdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/security': {
+      id: '/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof SecurityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-pdf': {
+      id: '/sign-pdf'
+      path: '/sign-pdf'
+      fullPath: '/sign-pdf'
+      preLoaderRoute: typeof SignPdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/split-pdf': {
+      id: '/split-pdf'
+      path: '/split-pdf'
+      fullPath: '/split-pdf'
+      preLoaderRoute: typeof SplitPdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools': {
+      id: '/tools'
+      path: '/tools'
+      fullPath: '/tools'
+      preLoaderRoute: typeof ToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unlock-pdf': {
+      id: '/unlock-pdf'
+      path: '/unlock-pdf'
+      fullPath: '/unlock-pdf'
+      preLoaderRoute: typeof UnlockPdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/word-to-pdf': {
+      id: '/word-to-pdf'
+      path: '/word-to-pdf'
+      fullPath: '/word-to-pdf'
+      preLoaderRoute: typeof WordToPdfRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/editor/$documentId': {
@@ -146,43 +602,78 @@ declare module '@tanstack/react-router' {
     }
     '/tools/compress': {
       id: '/tools/compress'
-      path: '/tools/compress'
+      path: '/compress'
       fullPath: '/tools/compress'
       preLoaderRoute: typeof ToolsCompressRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ToolsRoute
     }
     '/tools/merge': {
       id: '/tools/merge'
-      path: '/tools/merge'
+      path: '/merge'
       fullPath: '/tools/merge'
       preLoaderRoute: typeof ToolsMergeRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ToolsRoute
     }
     '/tools/sign': {
       id: '/tools/sign'
-      path: '/tools/sign'
+      path: '/sign'
       fullPath: '/tools/sign'
       preLoaderRoute: typeof ToolsSignRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ToolsRoute
     }
     '/tools/split': {
       id: '/tools/split'
-      path: '/tools/split'
+      path: '/split'
       fullPath: '/tools/split'
       preLoaderRoute: typeof ToolsSplitRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ToolsRoute
     }
   }
 }
 
-const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  ImageEditorRoute: ImageEditorRoute,
-  EditorDocumentIdRoute: EditorDocumentIdRoute,
+interface ToolsRouteChildren {
+  ToolsCompressRoute: typeof ToolsCompressRoute
+  ToolsMergeRoute: typeof ToolsMergeRoute
+  ToolsSignRoute: typeof ToolsSignRoute
+  ToolsSplitRoute: typeof ToolsSplitRoute
+}
+
+const ToolsRouteChildren: ToolsRouteChildren = {
   ToolsCompressRoute: ToolsCompressRoute,
   ToolsMergeRoute: ToolsMergeRoute,
   ToolsSignRoute: ToolsSignRoute,
   ToolsSplitRoute: ToolsSplitRoute,
+}
+
+const ToolsRouteWithChildren = ToolsRoute._addFileChildren(ToolsRouteChildren)
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  AiCareerRoute: AiCareerRoute,
+  CompressPdfRoute: CompressPdfRoute,
+  ContactRoute: ContactRoute,
+  DeletePdfPagesRoute: DeletePdfPagesRoute,
+  EditPdfRoute: EditPdfRoute,
+  ExtractPdfPagesRoute: ExtractPdfPagesRoute,
+  ImageEditorRoute: ImageEditorRoute,
+  ImageEditorInfoRoute: ImageEditorInfoRoute,
+  JpgToPdfRoute: JpgToPdfRoute,
+  MergePdfRoute: MergePdfRoute,
+  OcrPdfRoute: OcrPdfRoute,
+  PdfToWordRoute: PdfToWordRoute,
+  PrivacyRoute: PrivacyRoute,
+  ProtectPdfRoute: ProtectPdfRoute,
+  RedactPdfRoute: RedactPdfRoute,
+  RotatePdfRoute: RotatePdfRoute,
+  SecurityRoute: SecurityRoute,
+  SignPdfRoute: SignPdfRoute,
+  SplitPdfRoute: SplitPdfRoute,
+  TermsRoute: TermsRoute,
+  ToolsRoute: ToolsRouteWithChildren,
+  UnlockPdfRoute: UnlockPdfRoute,
+  WordToPdfRoute: WordToPdfRoute,
+  EditorDocumentIdRoute: EditorDocumentIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

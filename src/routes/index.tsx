@@ -29,6 +29,12 @@ import {
   Download,
   ShieldCheck,
   FileText,
+  FileImage,
+  Lock,
+  Unlock,
+  EyeOff,
+  Scissors,
+  RotateCw,
   Palette,
   MessageCircle,
   ChevronLeft,
@@ -262,6 +268,50 @@ function Dashboard() {
       navigate({ to: "/image-editor" });
       return;
     }
+    if (title === "PDF to Word") {
+      navigate({ to: "/pdf-to-word" });
+      return;
+    }
+    if (title === "Word to PDF") {
+      navigate({ to: "/word-to-pdf" });
+      return;
+    }
+    if (title === "JPG to PDF") {
+      navigate({ to: "/jpg-to-pdf" });
+      return;
+    }
+    if (title === "Protect PDF") {
+      navigate({ to: "/protect-pdf" });
+      return;
+    }
+    if (title === "Unlock PDF") {
+      navigate({ to: "/unlock-pdf" });
+      return;
+    }
+    if (title === "Redact PDF") {
+      navigate({ to: "/redact-pdf" });
+      return;
+    }
+    if (title === "Rotate PDF") {
+      navigate({ to: "/rotate-pdf" });
+      return;
+    }
+    if (title === "Extract Pages") {
+      navigate({ to: "/extract-pdf-pages" });
+      return;
+    }
+    if (title === "Delete Pages") {
+      navigate({ to: "/delete-pdf-pages" });
+      return;
+    }
+    if (title === "OCR PDF") {
+      navigate({ to: "/ocr-pdf" });
+      return;
+    }
+    if (title === "AI Resume" || title === "AI Cover Letter" || title === "AI Report Gen") {
+      navigate({ to: "/ai-career" });
+      return;
+    }
 
     setInitialTool(tool);
 
@@ -341,19 +391,34 @@ function Dashboard() {
     { title: "Split PDF", icon: Split, description: "Extract pages or split by range", color: "text-green-500", bg: "bg-green-50" },
     { title: "Compress PDF", icon: Zap, description: "Reduce file size while keeping quality", color: "text-yellow-600", bg: "bg-yellow-50" },
     { title: "Image Editing", icon: Palette, description: "Professional filters & AI tools", color: "text-pink-500", bg: "bg-pink-50" },
+    { title: "PDF to Word", icon: FileText, description: "Convert PDF to editable Word", color: "text-blue-600", bg: "bg-blue-50" },
+    { title: "Word to PDF", icon: Files, description: "Convert Word to high-quality PDF", color: "text-blue-600", bg: "bg-blue-50" },
+    { title: "JPG to PDF", icon: FileImage, description: "Convert images to PDF documents", color: "text-orange-600", bg: "bg-orange-50" },
+    { title: "Protect PDF", icon: Lock, description: "Add password encryption to files", color: "text-slate-600", bg: "bg-slate-50" },
+    { title: "Unlock PDF", icon: Unlock, description: "Remove password security", color: "text-slate-600", bg: "bg-slate-50" },
+    { title: "Redact PDF", icon: EyeOff, description: "Hide sensitive information", color: "text-red-600", bg: "bg-red-50" },
+    { title: "Rotate PDF", icon: RotateCw, description: "Change page orientation", color: "text-indigo-600", bg: "bg-indigo-50" },
+    { title: "Extract Pages", icon: Scissors, description: "Harvest frames into new files", color: "text-emerald-600", bg: "bg-emerald-50" },
+    { title: "Delete Pages", icon: Trash2, description: "Remove unwanted pages", color: "text-red-600", bg: "bg-red-50" },
+    { title: "OCR PDF", icon: Brain, description: "Make scanned PDFs searchable", color: "text-purple-600", bg: "bg-purple-50" },
+    { title: "AI Resume", icon: FileText, description: "Generate ATS-friendly CVs", color: "text-brand", bg: "bg-red-50" },
+    { title: "AI Cover Letter", icon: FileSignature, description: "Tailored career applications", color: "text-brand", bg: "bg-red-50" },
+    { title: "AI Report Gen", icon: Brain, description: "Automated business reports", color: "text-brand", bg: "bg-red-50" },
   ];
 
   const NAV_ITEMS = [
-    { id: "landing", label: "Home", icon: LayoutDashboard },
-    { id: "dashboard", label: "Dashboard", icon: Files },
+    { id: "landing", label: "Home", icon: Home, route: "/" },
+    { id: "tools", label: "All Tools", icon: LayoutDashboard, route: "/tools" },
+    { id: "dashboard", label: "My Files", icon: Files },
     { id: "scan", label: "Scan PDF", icon: Scan },
     { id: "recent", label: "Recent", icon: Clock },
     { id: "starred", label: "Starred", icon: Star },
-    { id: "shared", label: "Shared", icon: Users },
     { id: "templates", label: "Templates", icon: LayoutTemplate },
   ];
 
   const SECONDARY_NAV = [
+    { id: "about", label: "About Us", icon: Users, route: "/about" },
+    { id: "security", label: "Security", icon: ShieldCheck, route: "/security" },
     { id: "trash", label: "Trash", icon: Trash2 },
     { id: "settings", label: "Settings", icon: Settings },
   ];
@@ -448,11 +513,16 @@ function Dashboard() {
                  </div>
                  <div className="flex flex-col">
                     <span className="text-xl font-black tracking-tighter uppercase leading-none">PDF <span className="text-brand">Editor</span></span>
-                    <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Version 2.0</span>
+                    <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Fast and Simple</span>
                  </div>
               </div>
               <div className="flex items-center gap-4 sm:gap-8">
-                 <Button variant="ghost" className="hidden sm:inline-flex font-black text-slate-700 hover:text-brand transition-colors uppercase tracking-widest text-xs rounded-none border-b-2 border-transparent hover:border-brand" onClick={() => setCurrentView("dashboard")}>Dashboard</Button>
+                 <Button variant="ghost" className="hidden lg:inline-flex font-black text-slate-700 hover:text-brand transition-colors uppercase tracking-widest text-[10px] rounded-none border-b-2 border-transparent hover:border-brand" onClick={() => {
+                    const el = document.getElementById("guide-section");
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                 }}>How to use</Button>
+                 <Button variant="ghost" className="hidden sm:inline-flex font-black text-slate-700 hover:text-brand transition-colors uppercase tracking-widest text-[10px] rounded-none border-b-2 border-transparent hover:border-brand" onClick={() => navigate({ to: "/tools" })}>Tools</Button>
+                 <Button variant="ghost" className="hidden sm:inline-flex font-black text-slate-700 hover:text-brand transition-colors uppercase tracking-widest text-[10px] rounded-none border-b-2 border-transparent hover:border-brand" onClick={() => setCurrentView("dashboard")}>My Files</Button>
                  <Button variant="ghost" className="hidden sm:inline-flex font-black text-slate-700 hover:text-brand transition-colors uppercase tracking-widest text-xs rounded-none border-b-2 border-transparent hover:border-brand" onClick={() => setCurrentView("contact")}>Contact Us</Button>
                  <Button className="bg-brand font-black rounded-none text-white px-6 h-12 shadow-xl shadow-brand/20 hover:bg-black transition-all uppercase tracking-[0.2em] text-xs whitespace-nowrap" onClick={() => setCurrentView("upload")}>Get Started</Button>
               </div>
@@ -465,14 +535,14 @@ function Dashboard() {
                   <div className="flex-1 text-left space-y-8 relative">
                     <div className="inline-flex items-center gap-2 px-4 py-1.5 border border-brand text-brand text-[9px] font-black uppercase tracking-[0.4em] bg-brand/5">
                       <Zap className="h-3 w-3 fill-brand" />
-                      AI Powered Tools
+                      Free Online PDF Tools
                     </div>
                     <h1 className="text-5xl sm:text-7xl md:text-9xl font-black tracking-tighter text-slate-900 leading-[0.8] uppercase">
-                      PDF <br />
-                      <span className="text-brand">EDITOR</span>
+                      PDF EDITOR <br />
+                      <span className="text-brand">& TOOLS</span>
                     </h1>
                     <p className="text-lg md:text-xl text-slate-600 max-w-xl leading-tight font-black uppercase tracking-tight border-l-4 border-brand pl-6">
-                      Easy to use PDF editor for professional documents. Edit, sign, and manage your PDFs with 100% accuracy.
+                      Edit, sign, merge, split, and compress PDF files online. Fast, secure, and easy-to-use document toolkit.
                     </p>
 
                     <div className="flex flex-col sm:flex-row items-center gap-4 pt-4">
@@ -482,7 +552,7 @@ function Dashboard() {
                         onClick={() => setCurrentView("upload")}
                       >
                         <Upload className="mr-3 h-5 w-5" />
-                        Upload PDF
+                        Upload File
                       </Button>
                       <Button
                         variant="outline"
@@ -490,7 +560,7 @@ function Dashboard() {
                         className="h-16 px-10 text-lg border-2 border-slate-900 hover:bg-slate-900 hover:text-white font-black rounded-none transition-all uppercase tracking-widest"
                         onClick={() => setCurrentView("dashboard")}
                       >
-                        Open Dashboard
+                        View Dashboard
                       </Button>
                     </div>
                   </div>
@@ -523,7 +593,7 @@ function Dashboard() {
                             <FileEdit className="h-6 w-6" />
                          </div>
                          <h3 className="text-xl font-black mb-4 text-slate-900 tracking-tight uppercase">Professional Editing</h3>
-                         <p className="text-slate-500 leading-tight font-black uppercase text-[10px] tracking-widest">Edit text, images, and pages with ease. Professional tools for every document.</p>
+                         <p className="text-slate-500 leading-tight font-black uppercase text-[10px] tracking-widest">Edit text and images with ease. Simple tools for your files.</p>
                          <div className="mt-8 border border-slate-100 overflow-hidden relative">
                             <div className="scanline opacity-20"></div>
                             <img src="/pdf edit.png" className="w-full grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700" alt="feature" />
@@ -534,7 +604,7 @@ function Dashboard() {
                             <Brain className="h-6 w-6" />
                          </div>
                          <h3 className="text-xl font-black mb-4 text-slate-900 tracking-tight uppercase">AI Document Scan</h3>
-                         <p className="text-slate-500 leading-tight font-black uppercase text-[10px] tracking-widest">Our AI scans your documents to help you find and edit information quickly.</p>
+                         <p className="text-slate-500 leading-tight font-black uppercase text-[10px] tracking-widest">Our AI helps you find and change info in your files fast.</p>
                          <div className="mt-8 bg-slate-900 border border-slate-800 overflow-hidden h-40 flex items-center justify-center">
                             <img src="/pdf edit.png" className="w-full h-full object-cover opacity-30 group-hover:opacity-60 transition-opacity" alt="feature" />
                             <div className="absolute inset-0 flex items-center justify-center">
@@ -547,13 +617,130 @@ function Dashboard() {
                             <ShieldCheck className="h-6 w-6" />
                          </div>
                          <h3 className="text-xl font-black mb-4 text-slate-900 tracking-tight uppercase">Secure Signatures</h3>
-                         <p className="text-slate-500 leading-tight font-black uppercase text-[10px] tracking-widest">Sign documents securely with our digital signature and verification tools.</p>
+                         <p className="text-slate-500 leading-tight font-black uppercase text-[10px] tracking-widest">Sign your files easily and safely.</p>
+                         <Button variant="link" className="p-0 h-auto text-[10px] font-black uppercase tracking-widest text-brand mt-4 hover:no-underline group-hover:translate-x-2 transition-transform" onClick={() => navigate({ to: "/sign-pdf" })}>How to sign →</Button>
                          <div className="mt-8 border border-slate-100 overflow-hidden relative">
                             <img src="/pdf edit.png" className="w-full grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700" alt="feature" />
                             <div className="absolute top-4 right-4 h-12 w-12 border-2 border-brand flex items-center justify-center bg-white/80">
                                <CheckCircle2 className="h-6 w-6 text-brand" />
                             </div>
                          </div>
+                      </div>
+                   </div>
+                </div>
+             </section>
+
+             {/* Dedicated Demo/Tutorials Hub */}
+             <section id="guide-section" className="py-32 bg-white relative overflow-hidden border-t-2 border-slate-100">
+                <div className="absolute inset-0 tech-grid opacity-5 pointer-events-none" />
+                <div className="max-w-7xl mx-auto px-10 relative z-10">
+                   <div className="flex flex-col md:flex-row items-end justify-between mb-20 gap-8">
+                      <div className="space-y-4">
+                         <div className="inline-flex items-center gap-2 px-3 py-1 border border-brand text-brand text-[8px] font-black uppercase tracking-[0.4em] bg-brand/5">
+                            <Brain className="h-3 w-3" />
+                            Guide_Center
+                         </div>
+                         <h2 className="text-5xl font-black uppercase tracking-tighter text-slate-900">How <span className="text-brand">to use</span></h2>
+                         <p className="text-slate-500 text-sm font-black uppercase tracking-widest max-w-md">Simple guides on how to use our tools.</p>
+                      </div>
+                      <div className="flex gap-4">
+                         <Button className="bg-brand text-white rounded-none font-black uppercase tracking-widest text-[10px] h-12 px-8 shadow-xl border-r-4 border-black">Demo Protocol</Button>
+                         <Button variant="outline" className="border-2 border-slate-900 rounded-none font-black uppercase tracking-widest text-[10px] h-12 px-8 hover:bg-slate-900 hover:text-white transition-all" onClick={() => navigate({ to: "/tools" })}>Explore Tools</Button>
+                      </div>
+                   </div>
+
+                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                      {[
+                         { title: "Join Files", route: "/merge-pdf", icon: Merge, desc: "Combine many PDF files into one." },
+                         { title: "Split Pages", route: "/split-pdf", icon: Split, desc: "Separate pages easily." },
+                         { title: "Sign File", route: "/sign-pdf", icon: FileSignature, desc: "Add your signature safely." },
+                         { title: "Make Smaller", route: "/compress-pdf", icon: Zap, desc: "Reduce file size fast." },
+                      ].map(guide => (
+                         <div
+                           key={guide.title}
+                           className="group border-2 border-slate-100 p-8 hover:border-brand hover:bg-brand/5 transition-all cursor-pointer relative overflow-hidden tech-corner tech-corner-tl"
+                           onClick={() => navigate({ to: guide.route })}
+                         >
+                            <div className="scanline opacity-0 group-hover:opacity-10 transition-opacity" />
+                            <guide.icon className="h-8 w-8 text-slate-200 group-hover:text-brand transition-colors mb-6" />
+                            <h3 className="text-sm font-black uppercase tracking-tighter text-slate-900 mb-2">{guide.title}</h3>
+                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest group-hover:text-slate-600 transition-colors">{guide.desc}</p>
+                            <div className="mt-8 flex justify-between items-center opacity-0 group-hover:opacity-100 transition-opacity">
+                               <span className="text-[8px] font-black text-brand uppercase tracking-[0.3em]">See Guide</span>
+                               <ChevronRight className="h-4 w-4 text-brand" />
+                            </div>
+                         </div>
+                      ))}
+                   </div>
+                </div>
+             </section>
+
+             {/* AI Career & Student Suite */}
+             <section className="py-32 bg-slate-50 relative overflow-hidden">
+                <div className="absolute inset-0 tech-grid opacity-5 pointer-events-none" />
+                <div className="max-w-7xl mx-auto px-10 relative z-10">
+                   <div className="flex flex-col lg:flex-row-reverse items-center gap-20">
+                      <div className="flex-1 space-y-8">
+                         <div className="inline-flex items-center gap-2 px-3 py-1 border border-brand text-brand text-[8px] font-black uppercase tracking-[0.4em] bg-brand/5">
+                            <Sparkles className="h-3 w-3" />
+                            Career_Tools
+                         </div>
+                         <h2 className="text-6xl font-black uppercase tracking-tighter text-slate-900 leading-none">AI <span className="text-brand">Generator</span></h2>
+                         <p className="text-xl text-slate-600 font-black uppercase tracking-tight border-r-8 border-brand pr-8 text-right">
+                            Get a better job with AI. Create professional CVs and Resumes in seconds.
+                         </p>
+                         <div className="grid gap-4 pt-4">
+                            {[
+                               { t: "AI CV & Resume Builder", d: "Create professional CVs fast." },
+                               { t: "Tailored Cover Letters", d: "Match your skills to any job fast." },
+                               { t: "Automated Report Gen", d: "Turn data into clear reports." },
+                            ].map((item, i) => (
+                               <div key={i} className="flex items-start gap-4 p-4 bg-white border-2 border-slate-900 tech-corner tech-corner-tr shadow-lg group hover:border-brand transition-all">
+                                  <div className="h-10 w-10 bg-slate-900 text-white flex items-center justify-center shrink-0 group-hover:bg-brand transition-colors">
+                                     <CheckCircle2 className="h-5 w-5" />
+                                  </div>
+                                  <div>
+                                     <h4 className="text-sm font-black uppercase tracking-tight text-slate-900">{item.t}</h4>
+                                     <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-1">{item.d}</p>
+                                  </div>
+                               </div>
+                            ))}
+                         </div>
+                         <Button className="w-full h-16 bg-black hover:bg-brand text-white font-black rounded-none uppercase tracking-widest border-l-8 border-brand shadow-2xl mt-8" onClick={() => navigate({ to: "/ai-career" })}>
+                            Try AI Career Tools
+                         </Button>
+                      </div>
+                      <div className="flex-1 relative group">
+                         <div className="absolute -inset-4 bg-brand opacity-10 blur-3xl" />
+                         <Card className="rounded-none border-4 border-slate-900 bg-white shadow-[20px_20px_0_0_rgba(220,38,38,1)] overflow-hidden tech-corner tech-corner-tl tech-corner-br">
+                            <div className="scanline opacity-20"></div>
+                            <div className="p-10 space-y-6">
+                               <div className="flex items-center justify-between border-b-2 border-slate-100 pb-4">
+                                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">System_Draft</span>
+                                  <Badge className="bg-brand/10 text-brand border-none rounded-none text-[8px] font-black uppercase">ATS_Ready</Badge>
+                               </div>
+                               <div className="flex gap-6">
+                                  <div className="h-24 w-24 bg-slate-100 border-2 border-slate-200 flex items-center justify-center relative overflow-hidden grayscale group-hover:grayscale-0 transition-all duration-700">
+                                     <img src="/whatsapp.jfif" className="h-full w-full object-cover opacity-20" alt="avatar" />
+                                     <div className="absolute inset-0 border-2 border-brand/20 animate-pulse" />
+                                  </div>
+                                  <div className="flex-1 space-y-3 pt-2">
+                                     <div className="h-4 bg-slate-900 w-3/4" />
+                                     <div className="h-2 bg-slate-200 w-1/2" />
+                                     <div className="h-2 bg-slate-200 w-1/3" />
+                                  </div>
+                               </div>
+                               <div className="space-y-4 pt-6">
+                                  <div className="h-2 bg-slate-100 w-full" />
+                                  <div className="h-2 bg-slate-100 w-full" />
+                                  <div className="h-2 bg-slate-100 w-3/4" />
+                                  <div className="grid grid-cols-2 gap-4 mt-10">
+                                     <div className="h-10 border-2 border-slate-100" />
+                                     <div className="h-10 border-2 border-brand shadow-lg animate-pulse" />
+                                  </div>
+                               </div>
+                            </div>
+                         </Card>
                       </div>
                    </div>
                 </div>
@@ -566,17 +753,30 @@ function Dashboard() {
                    <div className="flex flex-col lg:flex-row items-center gap-20">
                       <div className="flex-1 space-y-10 text-left">
                          <Badge className="bg-brand text-white font-black uppercase tracking-[0.5em] px-4 py-1 rounded-none">Professional Suite</Badge>
-                         <h2 className="text-6xl font-black text-white uppercase tracking-tighter leading-none border-l-8 border-brand pl-8">All-in-One <br /><span className="text-brand">PDF Tools</span></h2>
-                         <p className="text-slate-400 text-lg font-black uppercase tracking-widest leading-relaxed">A complete workspace for all your document needs. Fast, simple, and secure.</p>
-                         <div className="grid grid-cols-2 gap-6">
-                            {QUICK_ACTIONS.slice(0, 4).map(action => (
-                               <div key={action.title} className="flex items-center gap-4 text-white/60 group/item cursor-pointer hover:text-brand transition-colors">
-                                  <div className="h-3 w-3 border border-brand group-hover/item:bg-brand transition-colors" />
-                                  <span className="text-[10px] font-black uppercase tracking-widest">{action.title}</span>
+                         <h2 className="text-6xl font-black text-white uppercase tracking-tighter leading-none border-l-8 border-brand pl-8">All-in-One <br /><span className="text-brand">PDF Workspace</span></h2>
+                         <p className="text-slate-400 text-lg font-black uppercase tracking-widest leading-relaxed">A complete ecosystem for all your document needs. Edit, convert, sign, and protect your files in one secure place.</p>
+                         <div className="grid grid-cols-2 gap-x-12 gap-y-6">
+                            {[
+                               { title: "Merge PDF", route: "/merge-pdf" },
+                               { title: "Split PDF", route: "/split-pdf" },
+                               { title: "Compress PDF", route: "/compress-pdf" },
+                               { title: "Sign PDF", route: "/sign-pdf" },
+                               { title: "PDF to Word", route: "/pdf-to-word" },
+                               { title: "Word to PDF", route: "/word-to-pdf" },
+                               { title: "JPG to PDF", route: "/jpg-to-pdf" },
+                               { title: "Protect PDF", route: "/protect-pdf" },
+                               { title: "Unlock PDF", route: "/unlock-pdf" },
+                               { title: "Rotate PDF", route: "/rotate-pdf" },
+                               { title: "Image Studio", route: "/image-editor-info" },
+                               { title: "AI Career", route: "/ai-career" },
+                            ].map(action => (
+                               <div key={action.title} className="flex items-center gap-4 text-white/60 group/item cursor-pointer hover:text-brand transition-colors" onClick={() => navigate({ to: action.route })}>
+                                  <div className="h-3 w-3 border border-brand group-hover/item:bg-brand transition-colors shrink-0" />
+                                  <span className="text-[10px] font-black uppercase tracking-widest truncate">{action.title}</span>
                                </div>
                             ))}
                          </div>
-                         <Button className="bg-brand h-16 px-10 rounded-none font-black text-white uppercase tracking-[0.3em] hover:bg-white hover:text-brand transition-all border-b-8 border-black" onClick={() => setCurrentView("tools")}>Explore All Tools</Button>
+                         <Button className="bg-brand h-16 px-10 rounded-none font-black text-white uppercase tracking-[0.3em] hover:bg-white hover:text-brand transition-all border-b-8 border-black" onClick={() => navigate({ to: "/tools" })}>Explore All PDF Tools</Button>
                       </div>
                       <div className="flex-1">
                          <div className="relative group p-4 border-2 border-brand/20">
@@ -595,8 +795,8 @@ function Dashboard() {
              <section className="bg-white text-slate-900 py-32 px-12 border-y-8 border-slate-900 mx-6 sm:mx-12 my-24 relative overflow-hidden font-black">
                 <div className="absolute inset-0 tech-grid opacity-5"></div>
                 <div className="max-w-4xl mx-auto text-center space-y-10 relative z-10">
-                   <h2 className="text-5xl md:text-7xl font-black tracking-tighter leading-none uppercase text-slate-900">Fast & Secure</h2>
-                   <p className="text-slate-500 text-sm leading-relaxed max-w-3xl mx-auto font-black uppercase tracking-widest border-t-2 border-b-2 border-slate-100 py-6">Trusted by professionals across Kenya for accurate document editing. Powered by My World Africa.</p>
+                   <h2 className="text-5xl md:text-7xl font-black tracking-tighter leading-none uppercase text-slate-900">Fast & Safe</h2>
+                   <p className="text-slate-500 text-sm leading-relaxed max-w-3xl mx-auto font-black uppercase tracking-widest border-t-2 border-b-2 border-slate-100 py-6">Trusted in Kenya. Made by My World Africa.</p>
                    <div className="pt-8">
                       <Button
                         className="bg-brand hover:bg-black h-20 px-16 rounded-none font-black text-xl shadow-2xl shadow-brand/50 text-white transition-all uppercase tracking-[0.4em] border-r-8 border-black"
@@ -1136,67 +1336,6 @@ function Dashboard() {
             </div>
           </section>
         );
-      case "privacy":
-        return (
-          <div className="max-w-4xl space-y-12 animate-in fade-in duration-500 text-slate-900 font-black">
-            <header className="border-b-4 border-slate-900 pb-8">
-               <h2 className="text-5xl font-black tracking-tighter uppercase text-slate-900">Privacy Policy</h2>
-               <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400 mt-2">Data Protection Protocols Active</p>
-            </header>
-            <div className="bg-white border-2 border-slate-900 p-10 space-y-8 tech-corner tech-corner-tl shadow-[10px_10px_0px_0px_rgba(15,23,42,1)] leading-relaxed">
-              <div className="space-y-4">
-                <h3 className="text-xl font-black uppercase tracking-tight border-l-4 border-brand pl-4">1. Data Collection</h3>
-                <p className="text-sm text-slate-600">We operate on a "Local First" architecture. All your documents and edits are stored directly in your browser's IndexedDB. We do not transmit your file contents to our servers for processing unless explicitly required by a specialized AI service.</p>
-              </div>
-              <div className="space-y-4">
-                <h3 className="text-xl font-black uppercase tracking-tight border-l-4 border-brand pl-4">2. Processing</h3>
-                <p className="text-sm text-slate-600">The neural engine and document manipulation tools run client-side. This ensures maximum privacy and security for sensitive documentation.</p>
-              </div>
-              <div className="space-y-4">
-                <h3 className="text-xl font-black uppercase tracking-tight border-l-4 border-brand pl-4">3. Security</h3>
-                <p className="text-sm text-slate-600">While your data is stored locally, we recommend using device-level encryption. We use secure M-Pesa protocols for all financial transactions.</p>
-              </div>
-              <Button className="bg-brand text-white font-black rounded-none h-14 px-10 border-r-8 border-black shadow-xl uppercase tracking-widest text-xs" onClick={() => setCurrentView("landing")}>I Understand</Button>
-            </div>
-          </div>
-        );
-      case "terms":
-        return (
-          <div className="max-w-4xl space-y-12 animate-in fade-in duration-500 text-slate-900 font-black">
-            <header className="border-b-4 border-slate-900 pb-8">
-               <h2 className="text-5xl font-black tracking-tighter uppercase text-slate-900">Terms of Service</h2>
-               <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400 mt-2">User License & Guidelines</p>
-            </header>
-            <div className="bg-white border-2 border-slate-900 p-10 space-y-8 tech-corner tech-corner-br shadow-[10px_10px_0px_0px_rgba(15,23,42,1)] leading-relaxed">
-              <div className="space-y-4">
-                <h3 className="text-xl font-black uppercase tracking-tight border-l-4 border-brand pl-4">1. Usage License</h3>
-                <p className="text-sm text-slate-600">By using PDF Editor Kenya, you agree to handle documents responsibly. You retain all ownership of the files you upload.</p>
-              </div>
-              <div className="space-y-4">
-                <h3 className="text-xl font-black uppercase tracking-tight border-l-4 border-brand pl-4">2. Professional Accuracy</h3>
-                <p className="text-sm text-slate-600">Our tools are designed for professional accuracy. However, users should always verify the final output of sensitive legal or financial documents.</p>
-              </div>
-              <Button className="bg-brand text-white font-black rounded-none h-14 px-10 border-r-8 border-black shadow-xl uppercase tracking-widest text-xs" onClick={() => setCurrentView("landing")}>I Understand</Button>
-            </div>
-          </div>
-        );
-      case "cookies":
-        return (
-          <div className="max-w-4xl space-y-12 animate-in fade-in duration-500 text-slate-900 font-black">
-            <header className="border-b-4 border-slate-900 pb-8">
-               <h2 className="text-5xl font-black tracking-tighter uppercase text-slate-900">Cookie Policy</h2>
-               <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400 mt-2">Environment persistence state</p>
-            </header>
-            <div className="bg-white border-2 border-slate-900 p-10 space-y-8 tech-corner tech-corner-bl shadow-[10px_10px_0px_0px_rgba(15,23,42,1)] leading-relaxed">
-              <p className="text-sm text-slate-600">We use minimal cookies and local storage to remember your workspace settings, profile name, and document index. This allows you to continue your session seamlessly across browser refreshes.</p>
-              <div className="flex gap-4">
-                <div className="px-4 py-2 border-2 border-slate-100 font-black text-[10px] uppercase text-slate-400">Settings Storage</div>
-                <div className="px-4 py-2 border-2 border-brand bg-brand/5 font-black text-[10px] uppercase text-brand">Profile Cache</div>
-              </div>
-              <Button className="bg-brand text-white font-black rounded-none h-14 px-10 border-r-8 border-black shadow-xl uppercase tracking-widest text-xs" onClick={() => setCurrentView("landing")}>I Understand</Button>
-            </div>
-          </div>
-        );
       case "settings":
         return (
           <div className="space-y-16 animate-in fade-in duration-500 max-w-4xl text-slate-900 font-black">
@@ -1262,7 +1401,7 @@ function Dashboard() {
   const isStandaloneView = ["landing", "upload", "tools", "contact", "privacy", "terms", "cookies"].includes(currentView);
 
   return (
-    <div className="flex min-h-screen bg-[#f8fafc] font-black">
+    <div className="flex h-screen overflow-hidden bg-[#f8fafc] font-black">
       {!isStandaloneView && (
         <aside className={cn(
           "hidden lg:flex flex-col border-r bg-white sticky top-0 h-screen shadow-sm transition-all duration-300 z-[60]",
@@ -1279,7 +1418,19 @@ function Dashboard() {
            <div className={cn("p-6 flex-1 flex flex-col overflow-y-auto", isSidebarCollapsed && "p-4")}>
              <div className="space-y-1.5 mb-8">
                {NAV_ITEMS.filter(n => n.id !== "landing").map((item) => (
-                 <Button key={item.id} variant={currentView === item.id ? "secondary" : "ghost"} className={cn("w-full transition-all h-10 overflow-hidden font-black uppercase tracking-tighter text-[11px]", isSidebarCollapsed ? "px-0 justify-center" : "justify-start px-4", currentView === item.id ? "font-black text-brand bg-brand/5 shadow-sm border-r-4 border-brand rounded-none" : "text-muted-foreground hover:text-brand hover:bg-brand/5 rounded-none")} onClick={() => setCurrentView(item.id)} title={isSidebarCollapsed ? item.label : ""}><item.icon className={cn("shrink-0", isSidebarCollapsed ? "h-5 w-5" : "mr-3 h-4 w-4", currentView === item.id && "text-brand")} />{!isSidebarCollapsed && <span className="truncate font-black">{item.label}</span>}</Button>
+                 <Button
+                    key={item.id}
+                    variant={currentView === item.id ? "secondary" : "ghost"}
+                    className={cn("w-full transition-all h-10 overflow-hidden font-black uppercase tracking-tighter text-[11px]", isSidebarCollapsed ? "px-0 justify-center" : "justify-start px-4", currentView === item.id ? "font-black text-brand bg-brand/5 shadow-sm border-r-4 border-brand rounded-none" : "text-muted-foreground hover:text-brand hover:bg-brand/5 rounded-none")}
+                    onClick={() => {
+                        if (item.route) navigate({ to: item.route });
+                        else setCurrentView(item.id);
+                    }}
+                    title={isSidebarCollapsed ? item.label : ""}
+                 >
+                    <item.icon className={cn("shrink-0", isSidebarCollapsed ? "h-5 w-5" : "mr-3 h-4 w-4", currentView === item.id && "text-brand")} />
+                    {!isSidebarCollapsed && <span className="truncate font-black">{item.label}</span>}
+                 </Button>
                ))}
              </div>
 
@@ -1287,7 +1438,19 @@ function Dashboard() {
 
              <div className="space-y-1.5">
                {SECONDARY_NAV.map((item) => (
-                 <Button key={item.id} variant={currentView === item.id ? "secondary" : "ghost"} className={cn("w-full transition-all h-10 overflow-hidden font-black uppercase tracking-tighter text-[11px]", isSidebarCollapsed ? "px-0 justify-center" : "justify-start px-4", currentView === item.id ? "font-black text-brand bg-brand/5 shadow-sm border-r-4 border-brand rounded-none" : "text-muted-foreground hover:text-brand hover:bg-brand/5 rounded-none")} onClick={() => setCurrentView(item.id)} title={isSidebarCollapsed ? item.label : ""}><item.icon className={cn("shrink-0", isSidebarCollapsed ? "h-5 w-5" : "mr-3 h-4 w-4", currentView === item.id && "text-brand")} />{!isSidebarCollapsed && <span className="truncate font-black">{item.label}</span>}</Button>
+                 <Button
+                    key={item.id}
+                    variant={currentView === item.id ? "secondary" : "ghost"}
+                    className={cn("w-full transition-all h-10 overflow-hidden font-black uppercase tracking-tighter text-[11px]", isSidebarCollapsed ? "px-0 justify-center" : "justify-start px-4", currentView === item.id ? "font-black text-brand bg-brand/5 shadow-sm border-r-4 border-brand rounded-none" : "text-muted-foreground hover:text-brand hover:bg-brand/5 rounded-none")}
+                    onClick={() => {
+                        if (item.route) navigate({ to: item.route });
+                        else setCurrentView(item.id);
+                    }}
+                    title={isSidebarCollapsed ? item.label : ""}
+                 >
+                    <item.icon className={cn("shrink-0", isSidebarCollapsed ? "h-5 w-5" : "mr-3 h-4 w-4", currentView === item.id && "text-brand")} />
+                    {!isSidebarCollapsed && <span className="truncate font-black">{item.label}</span>}
+                 </Button>
                ))}
              </div>
 
@@ -1298,9 +1461,9 @@ function Dashboard() {
         </aside>
       )}
 
-      <main className="flex-1 overflow-auto flex flex-col relative z-10">
+      <main className="flex-1 flex flex-col relative z-10 overflow-hidden">
         {!isStandaloneView && (
-          <header className="flex h-20 items-center justify-between border-b bg-white/80 backdrop-blur-md px-10 sticky top-0 z-50 shadow-sm">
+          <header className="flex h-20 items-center justify-between border-b bg-white/95 backdrop-blur-md px-10 sticky top-0 z-50 shadow-sm">
             <div className="relative w-[400px] group"><Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground group-focus-within:text-brand transition-colors font-black" /><Input className="pl-12 pr-10 h-11 bg-muted/40 border-none focus-visible:ring-2 focus-visible:ring-brand/20 transition-all rounded-xl font-black" placeholder="Search documents..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />{searchQuery && (<button onClick={() => setSearchQuery("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-brand transition-colors font-black"><X className="h-4 w-4 font-black" /></button>)}</div>
             <div className="flex items-center gap-6">
               <Button variant="ghost" size="icon" className={cn("h-10 w-10 text-muted-foreground rounded-xl bg-muted/30 hover:bg-brand/10 hover:text-brand", currentView === "landing" && "text-brand bg-brand/10 shadow-sm")} onClick={() => setCurrentView("landing")}><Home className="h-5 w-5 font-black" /></Button>
@@ -1312,7 +1475,7 @@ function Dashboard() {
           </header>
         )}
 
-        <div className={cn("relative flex-1", isStandaloneView ? "" : "p-4 sm:p-10 pb-32")}>
+        <div className={cn("relative flex-1 overflow-y-auto custom-scrollbar", isStandaloneView ? "" : "p-4 sm:p-10 pb-32")}>
           {renderContent()}
           <input type="file" ref={fileInputRef} className="hidden" accept=".pdf" onChange={handleUpload} />
           {currentView !== "upload" && currentView !== "tools" && (
@@ -1348,34 +1511,48 @@ function Dashboard() {
                      </div>
                   </div>
 
-                  {/* Services Column */}
                   <div className="space-y-8">
                     <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400 border-b-2 border-slate-100 pb-2">Services</h4>
                     <ul className="space-y-4">
-                      {QUICK_ACTIONS.slice(0, 4).map(action => (
-                        <li key={action.title} className="text-xs font-black uppercase tracking-widest text-slate-600 hover:text-brand cursor-pointer transition-colors flex items-center gap-2 group">
+                      {[
+                        { n: "Merge PDF", r: "/merge-pdf" },
+                        { n: "Split PDF", r: "/split-pdf" },
+                        { n: "Compress PDF", r: "/compress-pdf" },
+                        { n: "Sign PDF", r: "/sign-pdf" },
+                        { n: "PDF to Word", r: "/pdf-to-word" },
+                        { n: "Word to PDF", r: "/word-to-pdf" },
+                      ].map(s => (
+                        <li key={s.n} className="text-xs font-black uppercase tracking-widest text-slate-600 hover:text-brand cursor-pointer transition-colors flex items-center gap-2 group" onClick={() => navigate({ to: s.r })}>
                           <div className="h-1 w-1 bg-slate-300 group-hover:bg-brand"></div>
-                          {action.title}
+                          {s.n}
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  {/* Legal Column */}
                   <div className="space-y-8">
-                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400 border-b-2 border-slate-100 pb-2">Legal_Unit</h4>
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400 border-b-2 border-slate-100 pb-2">Platform</h4>
                     <ul className="space-y-4">
-                      <li><button onClick={() => setCurrentView("privacy")} className="text-xs font-black uppercase tracking-widest text-slate-600 hover:text-brand transition-colors">Privacy_Policy</button></li>
-                      <li><button onClick={() => setCurrentView("terms")} className="text-xs font-black uppercase tracking-widest text-slate-600 hover:text-brand transition-colors">Terms_of_Service</button></li>
-                      <li><button onClick={() => setCurrentView("cookies")} className="text-xs font-black uppercase tracking-widest text-slate-600 hover:text-brand transition-colors">Cookie_Policy</button></li>
+                      <li><button onClick={() => navigate({ to: "/about" })} className="text-xs font-black uppercase tracking-widest text-slate-600 hover:text-brand transition-colors">About Us</button></li>
+                      <li><button onClick={() => navigate({ to: "/tools" })} className="text-xs font-black uppercase tracking-widest text-slate-600 hover:text-brand transition-colors">All Tools</button></li>
+                      <li><button onClick={() => navigate({ to: "/security" })} className="text-xs font-black uppercase tracking-widest text-slate-600 hover:text-brand transition-colors">Security</button></li>
+                      <li><button onClick={() => navigate({ to: "/contact" })} className="text-xs font-black uppercase tracking-widest text-slate-600 hover:text-brand transition-colors">Contact</button></li>
                     </ul>
                   </div>
 
-                  {/* Newsletter Column */}
+                  {/* Legal Column */}
+                  <div className="space-y-8">
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400 border-b-2 border-slate-100 pb-2">Legal</h4>
+                    <ul className="space-y-4">
+                      <li><button onClick={() => navigate({ to: "/privacy" })} className="text-xs font-black uppercase tracking-widest text-slate-600 hover:text-brand transition-colors">Privacy Policy</button></li>
+                      <li><button onClick={() => navigate({ to: "/terms" })} className="text-xs font-black uppercase tracking-widest text-slate-600 hover:text-brand transition-colors">Terms of Service</button></li>
+                    </ul>
+                  </div>
+
                   <div className="space-y-8">
                     <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400 border-b-2 border-slate-100 pb-2">Transmission</h4>
                     <div className="relative group">
-                       <Input placeholder="EMAIL_ADDRESS" className="rounded-none border-2 border-slate-100 h-12 font-black uppercase text-[10px] tracking-widest pr-12 focus:border-brand" />
+                       <input className="flex h-12 w-full bg-white px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 rounded-none border-2 border-slate-100 h-12 font-black uppercase text-[10px] tracking-widest pr-12 focus:border-brand" placeholder="EMAIL_ADDRESS" />
                        <Button className="absolute right-0 top-0 h-12 w-12 rounded-none bg-slate-900 text-white hover:bg-brand transition-colors"><Send className="h-4 w-4" /></Button>
                     </div>
                   </div>
