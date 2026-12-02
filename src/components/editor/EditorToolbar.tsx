@@ -39,6 +39,10 @@ import {
   Combine,
   RotateCcw,
   Upload,
+  Copy,
+  Check,
+  Mail,
+  MessageCircle,
 } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { Separator } from "@/components/ui/separator";
@@ -117,6 +121,8 @@ export function EditorToolbar({ editor }: Props) {
   const [showSignatureModal, setShowSignatureModal] = useState(false);
   const [showStampModal, setShowStampModal] = useState(false);
   const [showWatermarkModal, setShowWatermarkModal] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   // Export State
   const [exportFormat, setExportFormat] = useState<ExportFormat>("pdf");
@@ -476,13 +482,21 @@ export function EditorToolbar({ editor }: Props) {
             </div>
 
             {!isMobile && (
-              <div className="flex flex-col overflow-hidden max-w-[120px] lg:max-w-none">
+              <div className="flex flex-col overflow-hidden max-w-[160px] lg:max-w-none">
                 <h1 className="truncate font-bold leading-none text-sm whitespace-nowrap">
                   PDF Editor <span className="text-brand">Kenya</span>
                 </h1>
-                <span className="text-[10px] text-chrome-muted truncate">
-                  {editor.doc?.filename}
-                </span>
+                <div className="flex items-center gap-1 mt-0.5 group">
+                  <input
+                    type="text"
+                    value={editor.doc?.filename || ""}
+                    onChange={(e) => editor.rename(e.target.value)}
+                    className="bg-transparent hover:bg-white/10 focus:bg-slate-900 border border-transparent focus:border-brand/50 rounded px-1 text-[11px] text-chrome-muted hover:text-white focus:text-white font-medium focus:outline-none w-full max-w-[180px] truncate transition-colors"
+                    title="Click to edit file name"
+                    placeholder="Document_Name.pdf"
+                  />
+                  <Pencil className="h-3 w-3 text-chrome-muted opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                </div>
               </div>
             )}
           </div>
@@ -686,6 +700,13 @@ export function EditorToolbar({ editor }: Props) {
                     >
                       <ImageIcon className="mr-2.5 h-4 w-4 text-purple-500" /> JPEG Images (.jpg)
                     </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={() => setShowShareModal(true)}
+                      className="text-xs py-2 font-bold text-brand"
+                    >
+                      <Share2 className="mr-2.5 h-4 w-4" /> Share Document Link
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
@@ -784,8 +805,9 @@ export function EditorToolbar({ editor }: Props) {
                   <Button
                     variant="ghost"
                     className="w-full justify-start text-xs h-8 text-brand hover:text-brand hover:bg-brand/10 px-2"
+                    onClick={() => setShowShareModal(true)}
                   >
-                    <Share2 className="mr-3 h-4 w-4" /> Share Workspace
+                    <Share2 className="mr-3 h-4 w-4" /> Share Document Link
                   </Button>
                 </div>
               </DropdownMenuContent>
@@ -793,6 +815,91 @@ export function EditorToolbar({ editor }: Props) {
           </div>
         </div>
       </header>
+
+      {/* SHARE DIALOG */}
+      <Dialog open={showShareModal} onOpenChange={setShowShareModal}>
+        <DialogContent className="sm:max-w-[460px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-lg font-bold">
+              <Share2 className="h-5 w-5 text-brand" />
+              Share Document
+            </DialogTitle>
+            <DialogDescription>
+              Copy link to share this document with anyone to view or edit.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-2">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold">Document Share Link</Label>
+              <div className="flex items-center gap-2">
+                <Input
+                  readOnly
+                  value={
+                    typeof window !== "undefined"
+                      ? `${window.location.origin}/editor/${editor.doc?.id}`
+                      : ""
+                  }
+                  className="h-9 text-xs bg-slate-50 font-mono"
+                />
+                <Button
+                  size="sm"
+                  className="bg-brand text-white font-bold h-9 px-4 shrink-0 gap-1.5"
+                  onClick={() => {
+                    const url = `${window.location.origin}/editor/${editor.doc?.id}`;
+                    navigator.clipboard.writeText(url);
+                    setCopiedLink(true);
+                    toast.success("Share link copied to clipboard!");
+                    setTimeout(() => setCopiedLink(false), 2500);
+                  }}
+                >
+                  {copiedLink ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  {copiedLink ? "Copied" : "Copy Link"}
+                </Button>
+              </div>
+            </div>
+
+            <Separator />
+
+            <div className="space-y-2">
+              <Label className="text-xs font-bold">Direct Sharing Options</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs gap-2 border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                  onClick={() => {
+                    const url = `${window.location.origin}/editor/${editor.doc?.id}`;
+                    const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(`Check out this PDF document: ${url}`)}`;
+                    window.open(waUrl, "_blank");
+                  }}
+                >
+                  <MessageCircle className="h-4 w-4 text-emerald-600" /> Share via WhatsApp
+                </Button>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs gap-2 border-blue-300 text-blue-700 hover:bg-blue-50"
+                  onClick={() => {
+                    const url = `${window.location.origin}/editor/${editor.doc?.id}`;
+                    const mailUrl = `mailto:?subject=${encodeURIComponent(editor.doc?.filename || "Shared PDF Document")}&body=${encodeURIComponent(`Here is the link to view and edit the document: ${url}`)}`;
+                    window.open(mailUrl, "_blank");
+                  }}
+                >
+                  <Mail className="h-4 w-4 text-blue-600" /> Share via Email
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button size="sm" variant="outline" onClick={() => setShowShareModal(false)}>
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* SIGNATURE DIALOG */}
       <Dialog open={showSignatureModal} onOpenChange={setShowSignatureModal}>
@@ -1106,7 +1213,7 @@ export function EditorToolbar({ editor }: Props) {
               Export Document
             </DialogTitle>
             <DialogDescription>
-              Select your desired export format and page range.
+              Select your desired export format, page range, and watermark option.
             </DialogDescription>
           </DialogHeader>
 
@@ -1284,28 +1391,43 @@ export function EditorToolbar({ editor }: Props) {
             </div>
           </div>
 
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="outline" size="sm" onClick={() => setShowExportModal(false)}>
-              Cancel
-            </Button>
+          <DialogFooter className="gap-2 sm:gap-0 justify-between flex-row">
             <Button
+              type="button"
+              variant="outline"
               size="sm"
-              className="bg-brand text-white hover:bg-brand/90 font-bold gap-2"
-              disabled={exporting}
-              onClick={handleConfirmExport}
+              className="gap-1.5 text-xs text-brand border-brand/30 hover:bg-brand/10"
+              onClick={() => {
+                setShowExportModal(false);
+                setShowShareModal(true);
+              }}
             >
-              {exporting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Exporting...
-                </>
-              ) : (
-                <>
-                  <Download className="h-4 w-4" />
-                  EXPORT {exportFormat.toUpperCase()}
-                </>
-              )}
+              <Share2 className="h-4 w-4" /> Share Link
             </Button>
+
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={() => setShowExportModal(false)}>
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                className="bg-brand text-white hover:bg-brand/90 font-bold gap-2"
+                disabled={exporting}
+                onClick={handleConfirmExport}
+              >
+                {exporting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Exporting...
+                  </>
+                ) : (
+                  <>
+                    <Download className="h-4 w-4" />
+                    EXPORT {exportFormat.toUpperCase()}
+                  </>
+                )}
+              </Button>
+            </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>
