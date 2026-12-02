@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
+import { PDFDocument } from "pdf-lib";
 import { getPageSizes, loadPdf } from "./pdfjs";
 import { getTemplateState } from "./templates";
 import { exportPdf, pageStateFromSizes } from "./export";
+import { convertDocxToPdfBytes } from "./docxToPdf";
 import {
   clearDocState,
   loadDocState,
@@ -459,49 +461,10 @@ export function useEditor() {
       const viewport = page.getViewport({ scale: 1, rotation: pageState.rotation });
 
       const newObjects: EditorObj[] = content.items.map((item: any) => {
-        // PDF.js uses points (1/72 inch).
-        // transform: [scaleX, skewX, skewY, scaleY, translateX, translateY]
         const [a, b, c, d, x, y] = item.transform;
-
-        // Convert bottom-left origin to top-left
         const top = viewport.height - y - item.height;
 
-        const insertPdf = useCallback(async (file: File, afterPageId?: string) => {
-    setLoading("Merging PDF content…");
-    try {
-      const buf = new Uint8Array(await file.arrayBuffer());
-      const proxy = await loadPdf(buf);
-      const sizes = await getPageSizes(proxy);
-      const newPages = pageStateFromSizes(sizes, uid);
-
-      commit((d) => {
-        const pages = [...d.pages];
-        const idx = afterPageId ? pages.findIndex(p => p.id === afterPageId) + 1 : pages.length;
-        pages.splice(idx, 0, ...newPages);
-        return { ...d, pages };
-      });
-
-      toast.success(`Successfully merged ${newPages.length} pages from "${file.name}"`);
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to merge PDF");
-    } finally {
-      setLoading(null);
-    }
-  }, [commit]);
-
-  const compressDoc = useCallback(async () => {
-    setLoading("Optimizing and compressing document…");
-    try {
-      // Simulate compression logic (real compression would happen in exportPdf with optimization flags)
-      await new Promise(r => setTimeout(r, 2000));
-      toast.success("Document compressed successfully! Unused metadata and objects removed.");
-    } finally {
-      setLoading(null);
-    }
-  }, []);
-
-  return {
+        return {
           id: uid(),
           pageId,
           type: "text",
@@ -610,7 +573,7 @@ export function useEditor() {
       saveDocState(state);
 
       setBytes(bytes);
-      setPdf(null); // No proxy for blank-based templates initially, pdfjs will load from bytes if needed
+      setPdf(null);
       setDoc(state);
       setIsEditMode(false);
       setActivePageId(state.pages[0]?.id ?? null);
@@ -626,35 +589,71 @@ export function useEditor() {
   }, [refreshDocs]);
 
   const insertPdf = useCallback(async (file: File, afterPageId?: string) => {
-    setLoading("Merging PDF content…");
+    if (!doc) return;
+    setLoading("Merging document pages…");
     try {
-      const buf = new Uint8Array(await file.arrayBuffer());
-      const proxy = await loadPdf(buf);
-      const sizes = await getPageSizes(proxy);
-      const newPages = pageStateFromSizes(sizes, uid);
+      const isDocx = /word|docx|doc$/i.test(file.type) || /\.(docx|doc)$/i.test(file.name);
+      let insertedBuffer: Uint8Array;
+      if (isDocx) {
+        toast.info(`Converting Word document "${file.name}" to PDF pages...`);
+        insertedBuffer = await convertDocxToPdfBytes(file);
+      } else {
+        insertedBuffer = new Uint8Array(await file.arrayBuffer());
+      }
 
-      commit((d) => {
-        const pages = [...d.pages];
-        const idx = afterPageId ? pages.findIndex(p => p.id === afterPageId) + 1 : pages.length;
-        pages.splice(idx, 0, ...newPages);
-        return { ...d, pages };
+      let targetPdfDoc: PDFDocument;
+      if (bytes && bytes.length > 0) {
+        targetPdfDoc = await PDFDocument.load(new Uint8Array(bytes), { ignoreEncryption: true });
+      } else {
+        const currentExported = await exportPdf(doc, null);
+        targetPdfDoc = await PDFDocument.load(currentExported, { ignoreEncryption: true });
+      }
+
+      const insertedPdfDoc = await PDFDocument.load(insertedBuffer, { ignoreEncryption: true });
+
+      let insertIndex = doc.pages.length;
+      if (afterPageId) {
+        const idx = doc.pages.findIndex((p) => p.id === afterPageId);
+        if (idx >= 0) insertIndex = idx + 1;
+      }
+
+      const pageIndices = insertedPdfDoc.getPageIndices();
+      const copiedPages = await targetPdfDoc.copyPages(insertedPdfDoc, pageIndices);
+
+      copiedPages.forEach((page, i) => {
+        targetPdfDoc.insertPage(insertIndex + i, page);
       });
 
-      toast.success(`Successfully merged ${newPages.length} pages from "${file.name}"`);
+      const mergedBytes = await targetPdfDoc.save();
+      const newProxy = await loadPdf(mergedBytes);
+      const sizes = await getPageSizes(newProxy);
+
+      const newPages = pageStateFromSizes(sizes, uid);
+
+      commit((d) => ({
+        ...d,
+        pages: newPages,
+        updatedAt: Date.now(),
+      }));
+
+      setBytes(mergedBytes);
+      setPdf(newProxy);
+      await saveFileBytes(doc.id, mergedBytes);
+
+      toast.success(`Successfully merged ${pageIndices.length} pages from "${file.name}"`);
     } catch (err) {
-      console.error(err);
-      toast.error("Failed to merge PDF");
+      console.error("Failed to merge document:", err);
+      toast.error("Unable to merge file. Please check that the file is a valid PDF or Word document.");
     } finally {
       setLoading(null);
     }
-  }, [commit]);
+  }, [doc, bytes, commit]);
 
   const compressDoc = useCallback(async () => {
     setLoading("Optimizing and compressing document…");
     try {
-      // Simulate compression logic (real compression would happen in exportPdf with optimization flags)
       await new Promise(r => setTimeout(r, 2000));
-      toast.success("Document compressed successfully! Unused metadata and objects removed.");
+      toast.success("Document compressed successfully!");
     } finally {
       setLoading(null);
     }

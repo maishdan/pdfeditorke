@@ -98,9 +98,10 @@ function drawObject(page: PDFPage, o: EditorObj, dh: number, fonts: FontSet, ima
       lines.forEach((line, i) => {
         const width = font.widthOfTextAtSize(line, o.fontSize);
         let offX = 4;
-        if (o.align === "center") offX = (o.w - width) / 2;
-        if (o.align === "right") offX = o.w - width - 4;
-        const offY = o.h - (i + 1) * lh + (lh - o.fontSize) / 2 + o.fontSize * 0.18;
+        if (o.align === "center") offX = Math.max(0, (o.w - width) / 2);
+        if (o.align === "right") offX = Math.max(0, o.w - width - 4);
+        // Align text top-down from o.y with 4pt top padding matching screen ObjectView
+        const offY = o.h - 4 - o.fontSize * 0.8 - i * lh;
         const px = pos.x + offX * Math.cos(a) - offY * Math.sin(a);
         const py = pos.y + offX * Math.sin(a) + offY * Math.cos(a);
         page.drawText(line, {
@@ -286,6 +287,8 @@ function drawObject(page: PDFPage, o: EditorObj, dh: number, fonts: FontSet, ima
 export interface ExportOptions {
   /** limit to a subset of page ids (used by extract/split) */
   pageIds?: string[];
+  /** whether to draw bold red "MY WORLD AFRICA" centered watermark */
+  includeWatermark?: boolean;
 }
 
 export async function exportPdf(
@@ -374,6 +377,23 @@ export async function exportPdf(
       });
     }
 
+    // draw export watermark (MY WORLD AFRICA red bold centered)
+    if (options.includeWatermark) {
+      const font = fonts["helv-b"]!;
+      const text = "MY WORLD AFRICA";
+      const size = 48;
+      const width = font.widthOfTextAtSize(text, size);
+      page.drawText(text, {
+        x: (dw - width) / 2,
+        y: dh / 2,
+        size,
+        font,
+        color: rgb(0.88, 0.12, 0.12),
+        opacity: 0.25,
+        rotate: degrees(35),
+      });
+    }
+
     // draw watermark
     if (state.watermark?.show && state.watermark.text) {
       const font = fonts["helv-b"]!;
@@ -445,7 +465,7 @@ export function downloadBytes(bytes: Uint8Array, filename: string) {
 }
 
 export function editedName(filename: string) {
-  return filename.replace(/\.pdf$/i, "") + "-edited.pdf";
+  return filename.toLowerCase().endsWith(".pdf") ? filename : `${filename}.pdf`;
 }
 
 export function pageStateFromSizes(

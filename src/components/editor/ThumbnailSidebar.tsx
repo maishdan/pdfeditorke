@@ -55,16 +55,16 @@ export function ThumbnailSidebar({ editor, onClose }: Props) {
           onClick={() => {
             const input = document.createElement("input");
             input.type = "file";
-            input.accept = ".pdf";
+            input.accept = ".pdf,.docx,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword";
             input.onchange = (e: any) => {
               const file = e.target.files?.[0];
-              if (file) editor.openFile(file);
+              if (file) editor.insertPdf(file);
             };
             input.click();
           }}
         >
           <Plus className="mr-2 h-4 w-4" />
-          Insert PDF
+          Insert PDF / Word
         </Button>
       </div>
     </aside>

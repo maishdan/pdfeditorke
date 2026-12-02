@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { Lock, Unlock } from "lucide-react";
+import { Lock } from "lucide-react";
 import type { EditorObj } from "@/lib/pdf/types";
 
 interface Props {
@@ -18,10 +18,14 @@ interface Props {
 }
 
 const HANDLES = [
-  ["nw", "-top-1 -left-1 cursor-nwse-resize"],
-  ["ne", "-top-1 -right-1 cursor-nesw-resize"],
-  ["sw", "-bottom-1 -left-1 cursor-nesw-resize"],
-  ["se", "-bottom-1 -right-1 cursor-nwse-resize"],
+  ["nw", "-top-1.5 -left-1.5 cursor-nwse-resize"],
+  ["n", "-top-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize"],
+  ["ne", "-top-1.5 -right-1.5 cursor-nesw-resize"],
+  ["e", "top-1/2 -translate-y-1/2 -right-1.5 cursor-ew-resize"],
+  ["se", "-bottom-1.5 -right-1.5 cursor-nwse-resize"],
+  ["s", "-bottom-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize"],
+  ["sw", "-bottom-1.5 -left-1.5 cursor-nesw-resize"],
+  ["w", "top-1/2 -translate-y-1/2 -left-1.5 cursor-ew-resize"],
 ] as const;
 
 export function ObjectView({
@@ -29,6 +33,7 @@ export function ObjectView({
   zoom,
   selected,
   tool,
+  others,
   onSelect,
   onChange,
   onDelete,
@@ -63,16 +68,25 @@ export function ObjectView({
 
     onSelect();
     if (e.button !== 0) return;
+
+    const target = e.currentTarget as HTMLElement;
+    try {
+      target.setPointerCapture(e.pointerId);
+    } catch {
+      /* fallback */
+    }
+
     const sx = e.clientX;
     const sy = e.clientY;
     const ox = obj.x;
     const oy = obj.y;
     let moved = false;
+
     const move = (ev: PointerEvent) => {
       const dx = (ev.clientX - sx) / zoom;
       const dy = (ev.clientY - sy) / zoom;
 
-      if (!moved && Math.hypot(dx, dy) < 1) return;
+      if (!moved && Math.hypot(dx, dy) < 2) return;
       moved = true;
 
       let nextX = ox + dx;
@@ -81,14 +95,11 @@ export function ObjectView({
       let snapY = false;
       const SNAP_THRESHOLD = 5;
 
-      // Alignment check (Horizontal & Vertical)
       for (const other of others) {
-        // Vertical snap (same X)
         if (Math.abs(nextX - other.x) < SNAP_THRESHOLD) {
           nextX = other.x;
           snapX = true;
         }
-        // Horizontal snap (same Y)
         if (Math.abs(nextY - other.y) < SNAP_THRESHOLD) {
           nextY = other.y;
           snapY = true;
@@ -98,63 +109,99 @@ export function ObjectView({
       setAlignment({ x: snapX, y: snapY });
       onChange({ x: nextX, y: nextY }, false);
     };
-    const up = () => {
+
+    const up = (ev: PointerEvent) => {
+      try {
+        target.releasePointerCapture(ev.pointerId);
+      } catch {
+        /* fallback */
+      }
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       setAlignment({ x: false, y: false });
       if (moved) onChange({}, true);
     };
+
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
   };
 
-  const startResize = (e: React.PointerEvent, corner: string) => {
+  const startResize = (e: React.PointerEvent, handle: string) => {
     if (obj.locked) return;
     e.stopPropagation();
+    if (e.button !== 0) return;
+
+    const target = e.currentTarget as HTMLElement;
+    try {
+      target.setPointerCapture(e.pointerId);
+    } catch {
+      /* fallback */
+    }
+
     const sx = e.clientX;
     const sy = e.clientY;
     const { x, y, w, h } = obj;
+    const aspect = w / Math.max(1, h);
+
     const move = (ev: PointerEvent) => {
       const dx = (ev.clientX - sx) / zoom;
       const dy = (ev.clientY - sy) / zoom;
+
       let nx = x;
       let ny = y;
       let nw = w;
       let nh = h;
 
+      const isCorner = ["nw", "ne", "sw", "se"].includes(handle);
+      const keepAspect = isCorner && obj.type === "image";
+
+      if (handle.includes("e")) {
+        nw = Math.max(15, w + dx);
+        if (keepAspect) nh = Math.max(15, nw / aspect);
+      }
+      if (handle.includes("s")) {
+        nh = Math.max(15, h + dy);
+        if (keepAspect && !handle.includes("e") && !handle.includes("w")) {
+          nw = Math.max(15, nh * aspect);
+        }
+      }
+      if (handle.includes("w")) {
+        nw = Math.max(15, w - dx);
+        nx = x + (w - nw);
+        if (keepAspect) nh = Math.max(15, nw / aspect);
+      }
+      if (handle.includes("n")) {
+        nh = Math.max(15, h - dy);
+        ny = y + (h - nh);
+        if (keepAspect && !handle.includes("e") && !handle.includes("w")) {
+          nw = Math.max(15, nh * aspect);
+        }
+      }
+
       const SNAP_THRESHOLD = 5;
       let snapX = false;
       let snapY = false;
-
-      if (corner.includes("e")) nw = Math.max(12, w + dx);
-      if (corner.includes("s")) nh = Math.max(12, h + dy);
-      if (corner.includes("w")) {
-        nw = Math.max(12, w - dx);
-        nx = x + (w - nw);
+      for (const other of others) {
+        if (Math.abs(nx - other.x) < SNAP_THRESHOLD) snapX = true;
+        if (Math.abs(ny - other.y) < SNAP_THRESHOLD) snapY = true;
       }
-      if (corner.includes("n")) {
-        nh = Math.max(12, h - dy);
-        ny = y + (h - nh);
 
-        // Snap top-resize to other objects' Y
-        for (const other of others) {
-          if (Math.abs(ny - other.y) < SNAP_THRESHOLD) {
-            nh = nh + (ny - other.y);
-            ny = other.y;
-            snapY = true;
-            break;
-          }
-        }
-      }
       setAlignment({ x: snapX, y: snapY });
       onChange({ x: nx, y: ny, w: nw, h: nh }, false);
     };
-    const up = () => {
+
+    const up = (ev: PointerEvent) => {
+      try {
+        target.releasePointerCapture(ev.pointerId);
+      } catch {
+        /* fallback */
+      }
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       setAlignment({ x: false, y: false });
       onChange({}, true);
     };
+
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
   };
@@ -196,11 +243,14 @@ export function ObjectView({
           setEditing(false);
           onChange({}, true);
         }}
-        className="h-full w-full resize-none border-0 bg-transparent outline-none"
+        className="h-full w-full resize-none border-0 bg-transparent outline-none z-20"
         style={textStyle}
       />
     ) : (
-      <div className="h-full w-full overflow-hidden whitespace-pre-wrap break-words" style={textStyle}>
+      <div
+        className="h-full w-full overflow-hidden whitespace-pre-wrap break-words select-none pointer-events-none"
+        style={textStyle}
+      >
         {obj.text || "Type here…"}
       </div>
     );
@@ -209,7 +259,7 @@ export function ObjectView({
       <img
         src={obj.dataUrl}
         alt={obj.kind === "signature" ? "Signature" : "Inserted image"}
-        className="h-full w-full select-none object-fill"
+        className="h-full w-full select-none pointer-events-none object-fill"
         draggable={false}
       />
     );
@@ -218,7 +268,7 @@ export function ObjectView({
       <svg
         viewBox={`0 0 ${obj.w} ${obj.h}`}
         preserveAspectRatio="none"
-        className="h-full w-full overflow-visible"
+        className="h-full w-full overflow-visible pointer-events-none"
       >
         <polyline
           points={obj.points.map((p) => p.join(",")).join(" ")}
@@ -234,7 +284,7 @@ export function ObjectView({
   } else if (obj.type === "stamp") {
     content = (
       <div
-        className="flex h-full w-full items-center justify-center rounded-sm font-bold tracking-widest"
+        className="flex h-full w-full items-center justify-center rounded-sm font-bold tracking-widest select-none pointer-events-none"
         style={{
           border: `2px solid ${obj.color}`,
           color: obj.color,
@@ -248,7 +298,7 @@ export function ObjectView({
   } else {
     const sw = obj.strokeWidth;
     content = (
-      <svg viewBox={`0 0 ${obj.w} ${obj.h}`} preserveAspectRatio="none" className="h-full w-full">
+      <svg viewBox={`0 0 ${obj.w} ${obj.h}`} preserveAspectRatio="none" className="h-full w-full pointer-events-none">
         {(obj.type === "rect" || obj.type === "highlight" || obj.type === "redact") && (
           <rect
             x={sw / 2}
@@ -316,6 +366,7 @@ export function ObjectView({
 
   return (
     <div
+      data-object-id={obj.id}
       role="button"
       tabIndex={0}
       aria-label={`${obj.type} object`}
@@ -334,7 +385,7 @@ export function ObjectView({
         setMenu({ x: e.clientX, y: e.clientY });
       }}
       className={cn(
-        "absolute origin-center transition-shadow",
+        "absolute origin-center transition-shadow select-none",
         selected ? "ring-2 ring-brand" : "hover:ring-1 hover:ring-brand/50",
         (alignment.x || alignment.y) && "ring-2 ring-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.6)]",
         editing ? "cursor-text" : "cursor-move",
@@ -343,28 +394,32 @@ export function ObjectView({
       style={style}
     >
       {content}
+
       {alignment.y && (
         <div className="absolute left-[-2000px] right-[-2000px] top-0 h-[1.5px] bg-emerald-500 pointer-events-none z-[-1] opacity-60 shadow-[0_0_4px_white]" />
       )}
       {alignment.x && (
         <div className="absolute top-[-2000px] bottom-[-2000px] left-0 w-[1.5px] bg-emerald-500 pointer-events-none z-[-1] opacity-60 shadow-[0_0_4px_white]" />
       )}
+
       {obj.locked && (
         <div className="absolute right-1 top-1 p-0.5 rounded-full bg-brand text-white shadow-sm pointer-events-none">
-          <Lock className="h-2 w-2" />
+          <Lock className="h-2.5 w-2.5" />
         </div>
       )}
-      {selected && !obj.locked &&
-        HANDLES.map(([corner, cls]) => (
+
+      {selected && !obj.locked && !editing &&
+        HANDLES.map(([handle, cls]) => (
           <span
-            key={corner}
-            onPointerDown={(e) => startResize(e, corner)}
+            key={handle}
+            onPointerDown={(e) => startResize(e, handle)}
             className={cn(
-              "absolute size-2.5 rounded-full border border-background bg-brand",
+              "absolute size-3 rounded-full border-2 border-white bg-brand shadow-md z-30 transition-transform hover:scale-125",
               cls,
             )}
           />
         ))}
+
       {menu && (
         <div
           className="fixed z-50 w-44 rounded-md border border-border bg-popover p-1 text-sm shadow-[var(--shadow-panel)]"
@@ -385,7 +440,7 @@ export function ObjectView({
                 setMenu(null);
               }}
               className={cn(
-                "block w-full rounded px-2 py-1.5 text-left hover:bg-accent",
+                "block w-full rounded px-2 py-1.5 text-left hover:bg-accent text-xs font-medium",
                 item.danger && "text-destructive",
               )}
             >

@@ -113,7 +113,16 @@ export function PdfCanvas({ editor, pageId, onAiCommand }: Props) {
   }, [editor.pdf, activePage, activePage?.rotation, zoom]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
-    if (!activePage || editor.selectedTool === "select") return;
+    if (!activePage) return;
+
+    const target = e.target as HTMLElement;
+
+    if (editor.selectedTool === "select") {
+      if (!target.closest("[data-object-id]")) {
+        editor.setSelectedId(null);
+      }
+      return;
+    }
 
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
@@ -529,26 +538,47 @@ export function PdfCanvas({ editor, pageId, onAiCommand }: Props) {
 
     const reader = new FileReader();
     reader.onload = (ev) => {
-      const dataUrl = ev.target?.result as string;
+      const rawDataUrl = ev.target?.result as string;
       const img = new Image();
       img.onload = () => {
+        // Convert image to PNG data URL via Canvas to guarantee compatibility with pdf-lib export
+        const tempCanvas = document.createElement("canvas");
+        tempCanvas.width = img.naturalWidth || img.width || 200;
+        tempCanvas.height = img.naturalHeight || img.height || 200;
+        const ctx = tempCanvas.getContext("2d");
+
+        let pngDataUrl = rawDataUrl;
+        if (ctx) {
+          ctx.drawImage(img, 0, 0);
+          try {
+            pngDataUrl = tempCanvas.toDataURL("image/png");
+          } catch {
+            pngDataUrl = rawDataUrl;
+          }
+        }
+
+        const aspect = (tempCanvas.height || 1) / (tempCanvas.width || 1);
+        const displayW = Math.min(300, (tempCanvas.width || 200) / 2);
+        const displayH = displayW * aspect;
+
         const newImg: EditorObj = {
           id: uid(),
           pageId: activePage.id,
           type: "image",
-          dataUrl,
+          dataUrl: pngDataUrl,
           kind: "image",
-          x,
-          y,
-          w: img.width / 2,
-          h: img.height / 2,
+          x: Math.max(10, x - displayW / 2),
+          y: Math.max(10, y - displayH / 2),
+          w: Math.max(20, displayW),
+          h: Math.max(20, displayH),
           rotation: 0,
           opacity: 1,
         };
         editor.addObject(newImg);
         editor.setSelectedTool("select");
+        toast.success("Picture inserted successfully!");
       };
-      img.src = dataUrl;
+      img.src = rawDataUrl;
     };
     reader.readAsDataURL(file);
   };
